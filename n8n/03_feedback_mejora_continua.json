@@ -1,0 +1,621 @@
+{
+  "name": "CIRI 03 · Feedback HITL y mejora continua",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 03 · Auto-mejora\n**Online:** cada decisión del analista se guarda; las correcciones se indexan en el RAG como precedente.\n\n**Semanal:** golden set + métricas por versión de prompt → se promueve la versión candidata solo si no empeora.",
+        "width": 560,
+        "height": 180,
+        "color": 4
+      },
+      "id": "6ed7bf24-245f-5661-be27-3e38742956b3",
+      "name": "Nota 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ciri/feedback",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "9641bae1-10f9-5657-a0e8-8e7df9b6551c",
+      "name": "Webhook feedback",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9d252519-02cf-41ce-9c28-1a051e715210"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body;\nif (!['aceptada','modificada','rechazada'].includes(b.veredicto)) throw new Error('veredicto inválido');\n// Etiquetas de error que eligió el analista: alimentan el análisis de errores del agente\nconst etiquetas = (b.etiquetas ?? []).filter(e => ['cita_incorrecta','politica_mal_aplicada','precedente_irrelevante','falto_log','confianza_mal_calibrada','respuesta_cliente'].includes(e));\nreturn [{ json: { ...b, etiquetas } }];"
+      },
+      "id": "754751c7-da56-588a-8dbd-80a22fb3dcbd",
+      "name": "Validar feedback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO feedback_analista (id_analisis, analista, veredicto, resolucion_final, comentario, etiquetas)\nVALUES ($1,$2,$3,$4,$5,$6::text[]) RETURNING id;",
+        "options": {
+          "queryReplacement": "={{ $json.id_analisis }},={{ $json.analista }},={{ $json.veredicto }},={{ $json.resolucion_final }},={{ $json.comentario }},={{ '{' + $json.etiquetas.join(',') + '}' }}"
+        }
+      },
+      "id": "7ac999cb-3009-5588-8009-0cf9fbd46fff",
+      "name": "Guardar feedback",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c",
+              "leftValue": "={{ $('Validar feedback').item.json.veredicto }}",
+              "rightValue": "aceptada",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "14f3896d-43b3-54f2-b368-8198337fd345",
+      "name": "¿Es corrección?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Validar feedback').first().json;\nreturn [{ json: { contenido: `Corrección de analista sobre ${f.id_caso}: la resolución correcta fue '${f.resolucion_final}'. Motivo: ${f.comentario}`,\n  fuente: 'feedback', ref_id: f.id_caso, chunk_id: `feedback:${$('Guardar feedback').first().json.id}` } }];"
+      },
+      "id": "ba13a446-54a4-50b9-9f5a-51b429412c7e",
+      "name": "Armar chunk de aprendizaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "rag_chunks_lc"
+      },
+      "id": "283e91e9-98f0-5b63-8438-4a522c0aa19c",
+      "name": "PGVector · indexar corrección",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -60
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "id": "172f9347-abff-5aa1-9977-903f14230a45",
+      "name": "Embeddings Cohere",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        140
+      ],
+      "credentials": {
+        "cohereApi": {
+          "id": "cohere-ciri",
+          "name": "Cohere"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.contenido }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fuente",
+                "value": "feedback"
+              },
+              {
+                "name": "ref_id",
+                "value": "={{ $json.ref_id }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "cb146ca3-a4b9-5617-9cdc-c58cc4b1602e",
+      "name": "Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 4000,
+        "chunkOverlap": 0
+      },
+      "id": "ab70f60b-a01e-58f4-9f4c-5658e35637fb",
+      "name": "Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "e1",
+              "leftValue": "={{ $('Validar feedback').item.json.etiquetas.includes('politica_mal_aplicada') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e2",
+              "leftValue": "={{ $('Validar feedback').item.json.etiquetas.includes('cita_incorrecta') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f2d341f7-aacf-5109-b8cb-c346f42c5757",
+      "name": "¿Etiqueta crítica?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO golden_set (id_caso, payload, resolucion_esperada, origen)\nSELECT a.id_caso, a.payload->'caso', $2, 'feedback_analista' FROM analisis_agente a WHERE a.id_analisis = $1\nON CONFLICT (id_caso) DO UPDATE SET resolucion_esperada = EXCLUDED.resolucion_esperada;",
+        "options": {
+          "queryReplacement": "={{ $('Validar feedback').item.json.id_analisis }},={{ $('Validar feedback').item.json.resolucion_final }}"
+        }
+      },
+      "id": "1ec474d2-44f0-5c43-8b70-56663b1b2db5",
+      "name": "Agregar al golden set",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1100,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "106cc567-c6f1-5d5b-a382-5f0cb3cab5c5",
+      "name": "Lunes 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT a.prompt_version,\n       COUNT(f.id)                                              AS feedbacks,\n       AVG((f.veredicto = 'aceptada')::int)                     AS tasa_aceptacion,\n       AVG(a.juez_score)                                        AS juez_prom,\n       SUM(a.alucinaciones)                                     AS alucinaciones,\n       AVG((a.payload->'verificacion'->'guardrails' != '[]')::int) AS tasa_guardrail\nFROM analisis_agente a LEFT JOIN feedback_analista f USING (id_analisis)\nWHERE a.created_at > now() - INTERVAL '7 days' GROUP BY 1;",
+        "options": {}
+      },
+      "id": "8d8c4728-6cd6-55b5-b57d-81f79d987ef8",
+      "name": "Métricas por versión",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CIRI-02"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "f8eac4bc-df8c-592a-8a60-47fec5bc1cbb",
+      "name": "Correr golden set (candidata)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// La candidata se promueve solo si: 100% restricciones duras, 0 alucinaciones,\n// y juez/aceptación >= versión activa. Si no, queda registrada con su score y no se activa.\nconst m = $('Métricas por versión').all().map(i => i.json);\nconst activa = m.find(x => x.prompt_version === $vars.CIRI_PROMPT_VERSION) ?? {};\nconst res = $input.all().map(i => i.json);\nconst duras = res.filter(r => r.esperado_duro).every(r => r.recomendacion.resolucion_sugerida === r.esperado);\nconst halluc = res.reduce((s, r) => s + r.verificacion.citas_no_verificables.length, 0);\nconst acc = res.filter(r => r.esperados.includes(r.recomendacion.resolucion_sugerida)).length / res.length;\nconst juez = res.reduce((s, r) => s + r.juez.score, 0) / res.length;\nconst promover = duras && halluc === 0 && juez >= (activa.juez_prom ?? 0) && acc >= 0.8;\nreturn [{ json: { candidata: $vars.CIRI_PROMPT_CANDIDATA, promover, acc, juez, halluc, duras, activa } }];"
+      },
+      "id": "f23721f6-d8bd-589e-83e8-2cc6e4e35ac1",
+      "name": "Gate de promoción",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "p",
+              "leftValue": "={{ $json.promover }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5f342b76-b200-58b7-85ce-23fbf44bf063",
+      "name": "¿Promover?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE prompt_versions SET activo = (version = $1), eval_score = CASE WHEN version = $1 THEN $2 ELSE eval_score END;",
+        "options": {
+          "queryReplacement": "={{ $json.candidata }},={{ $json.juez }}"
+        }
+      },
+      "id": "8bb706f0-7eba-54c6-8a71-203cae148332",
+      "name": "Activar versión",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1100,
+        480
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#ciri-ml"
+        },
+        "text": "=Mejora continua · candidata {{ $('Gate de promoción').item.json.candidata }}: {{ $('Gate de promoción').item.json.promover ? 'PROMOVIDA' : 'no promovida' }} · accuracy {{ ($('Gate de promoción').item.json.acc*100).toFixed(0) }}% · juez {{ $('Gate de promoción').item.json.juez.toFixed(2) }} · alucinaciones {{ $('Gate de promoción').item.json.halluc }}",
+        "otherOptions": {}
+      },
+      "id": "339634c9-0737-5084-9be5-35d38547b527",
+      "name": "Slack resumen semanal",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        560
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-ciri",
+          "name": "Slack CIRI"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook feedback": {
+      "main": [
+        [
+          {
+            "node": "Validar feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar feedback": {
+      "main": [
+        [
+          {
+            "node": "Guardar feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar feedback": {
+      "main": [
+        [
+          {
+            "node": "¿Es corrección?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar chunk de aprendizaje": {
+      "main": [
+        [
+          {
+            "node": "PGVector · indexar corrección",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es corrección?": {
+      "main": [
+        [
+          {
+            "node": "Armar chunk de aprendizaje",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Etiqueta crítica?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Etiqueta crítica?": {
+      "main": [
+        [
+          {
+            "node": "Agregar al golden set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere": {
+      "ai_embedding": [
+        [
+          {
+            "node": "PGVector · indexar corrección",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "PGVector · indexar corrección",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lunes 07:00": {
+      "main": [
+        [
+          {
+            "node": "Métricas por versión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Métricas por versión": {
+      "main": [
+        [
+          {
+            "node": "Correr golden set (candidata)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correr golden set (candidata)": {
+      "main": [
+        [
+          {
+            "node": "Gate de promoción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate de promoción": {
+      "main": [
+        [
+          {
+            "node": "¿Promover?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activar versión": {
+      "main": [
+        [
+          {
+            "node": "Slack resumen semanal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Promover?": {
+      "main": [
+        [
+          {
+            "node": "Activar versión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack resumen semanal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "errorWorkflow": "CIRI-05"
+  },
+  "tags": [
+    {
+      "name": "ciri"
+    },
+    {
+      "name": "feedback"
+    },
+    {
+      "name": "auto-mejora"
+    }
+  ],
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

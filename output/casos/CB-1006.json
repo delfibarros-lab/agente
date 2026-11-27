@@ -1,0 +1,294 @@
+{
+  "id_analisis": "AN-CB-1006-cab56f",
+  "caso": {
+    "id_caso": "CB-1006",
+    "id_transaccion": "TXN-00018",
+    "fecha_reclamo": "2024-06-15",
+    "motivo": "Producto no recibido",
+    "descripcion": "Compré en eBay en enero y nunca me llegó el producto. Recién ahora me di cuenta revisando el resumen.",
+    "canal_ingreso": "formulario",
+    "nivel_fidelidad": "Standard",
+    "documentacion": [
+      "comprobante",
+      "evidencia_cliente"
+    ]
+  },
+  "transaccion": {
+    "id": "TXN-00018",
+    "cliente": "CLI-•••35",
+    "comercio": "eBay",
+    "monto_usd": 4428.07,
+    "fecha": "2024-01-01",
+    "metodo_pago": "Cuenta Virtual",
+    "pais": "PER",
+    "canal": "API",
+    "dispositivo": "iPhone 14",
+    "score_antifraude": 14,
+    "estado": "Contracargo iniciado",
+    "notas": "Alto riesgo detectado",
+    "comercio_internacional": 1
+  },
+  "triage": {
+    "categoria": "disputa_comercial",
+    "prioridad": "P1",
+    "ruta": "analista_senior",
+    "justificacion": "Producto no recibido → disputa_comercial; P1 por monto > USD 3.000, score 14 < 30."
+  },
+  "recomendacion": {
+    "resumen": "Producto no recibido sobre TXN-00018 (eBay, USD 4,428.07). Recomendación: Rechazar CB (no elegible). Restricción dura por POL-CB-001.",
+    "categoria_motivo": "disputa_comercial",
+    "resolucion_sugerida": "Rechazar CB (no elegible)",
+    "confianza": 0.92,
+    "razonamiento": [
+      {
+        "paso": "Hechos de la transacción",
+        "conclusion": "eBay · USD 4,428.07 · Cuenta Virtual · canal API (iPhone 14) · score 14 · estado 'Contracargo iniciado'. Reclamo a 166 días de la operación.",
+        "evidencia": [
+          "TXN-00018"
+        ]
+      },
+      {
+        "paso": "Timeline de procesamiento",
+        "conclusion": "Sin eventos de log para esta transacción (gap de trazabilidad).",
+        "evidencia": [
+          "TXN-00018"
+        ]
+      },
+      {
+        "paso": "Políticas y reglas",
+        "conclusion": "El reclamo se inició 166 días después de la transacción (máximo 120).; Score antifraude 14 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.",
+        "evidencia": [
+          "POL-CB-001",
+          "POL-CB-002",
+          "POL-FRD-001",
+          "POL-SLA-004"
+        ]
+      },
+      {
+        "paso": "Precedentes",
+        "conclusion": "CB-0056 → En escalación, CB-0048 → Reembolso parcial, CB-0020 → A favor del cliente. Resoluciones divergentes para casos parecidos: se usan como contexto, no como regla.",
+        "evidencia": [
+          "CB-0056",
+          "CB-0048",
+          "CB-0020"
+        ]
+      },
+      {
+        "paso": "Historial cliente / comercio",
+        "conclusion": "Cliente con 2 CBs (1 en 6 meses). eBay: tasa CB 50% vs cartera 70%, win-rate del comercio 33%.",
+        "evidencia": [
+          "CB-0047"
+        ]
+      },
+      {
+        "paso": "Conclusión",
+        "conclusion": "Restricción dura por POL-CB-001.",
+        "evidencia": [
+          "POL-CB-001",
+          "POL-CB-002",
+          "POL-FRD-001"
+        ]
+      }
+    ],
+    "politicas_aplicadas": [
+      {
+        "id": "POL-CB-001",
+        "como_aplica": "El reclamo se inició 166 días después de la transacción (máximo 120)."
+      },
+      {
+        "id": "POL-CB-002",
+        "como_aplica": "Faltan elementos obligatorios: comunicacion_comercio. El caso no puede avanzar sin ellos."
+      },
+      {
+        "id": "POL-FRD-001",
+        "como_aplica": "Score antifraude 14 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio."
+      }
+    ],
+    "casos_similares_usados": [
+      {
+        "id_caso": "CB-0056",
+        "relevancia": "score 0.706 · coincide en motivo, canal, monto±30% · En escalación"
+      },
+      {
+        "id_caso": "CB-0048",
+        "relevancia": "score 0.701 · coincide en motivo, canal · Reembolso parcial"
+      },
+      {
+        "id_caso": "CB-0020",
+        "relevancia": "score 0.7 · coincide en motivo, canal, monto±30% · A favor del cliente"
+      }
+    ],
+    "errores_operativos": [
+      {
+        "tipo": "score_bajo_no_bloqueado",
+        "descripcion": "Score antifraude 14 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.",
+        "evidencia": [
+          "TXN-00018"
+        ],
+        "responsable_sugerido": "Riesgo / Prevención de fraude"
+      }
+    ],
+    "oportunidades_mejora": [
+      {
+        "titulo": "Cerrar el bypass del score antifraude",
+        "descripcion": "Transacciones con score < 30 terminan procesadas. Bloqueo o cola de revisión obligatoria antes de liquidar.",
+        "impacto": "alto"
+      },
+      {
+        "titulo": "Checklist de documentación en el formulario de ingreso",
+        "descripcion": "Pedir los 3 elementos de POL-CB-002 en el alta evita idas y vueltas.",
+        "impacto": "medio"
+      }
+    ],
+    "proximos_pasos": [
+      "Rechazar citando la política",
+      "Notificar al cliente con el motivo",
+      "Abrir ticket de mejora con los errores operativos detectados",
+      "SLA: primera respuesta en 48h hábiles, resolución en 10 días hábiles"
+    ],
+    "requiere_humano": true,
+    "motivo_derivacion": "monto USD 4,428 > 3000",
+    "respuesta_cliente": "Hola, revisamos tu reclamo y lamentablemente esta operación no puede ser reclamada por este medio. Te explicamos el motivo y las alternativas disponibles. Operación de eBay por USD 4,428.07."
+  },
+  "hallazgos_reglas": [
+    {
+      "regla": "fuera_de_plazo",
+      "tipo": "elegibilidad",
+      "severidad": "alta",
+      "detalle": "El reclamo se inició 166 días después de la transacción (máximo 120).",
+      "efecto": "no_elegible",
+      "politica": "POL-CB-001",
+      "evidencia": [
+        "TXN-00018"
+      ]
+    },
+    {
+      "regla": "documentacion_incompleta",
+      "tipo": "elegibilidad",
+      "severidad": "media",
+      "detalle": "Faltan elementos obligatorios: comunicacion_comercio. El caso no puede avanzar sin ellos.",
+      "efecto": "pendiente_documentacion",
+      "politica": "POL-CB-002",
+      "evidencia": [
+        "CB-1006"
+      ]
+    },
+    {
+      "regla": "score_bajo_no_bloqueado",
+      "tipo": "error_operativo",
+      "severidad": "alta",
+      "detalle": "Score antifraude 14 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.",
+      "efecto": "informativo",
+      "politica": "POL-FRD-001",
+      "evidencia": [
+        "TXN-00018"
+      ]
+    }
+  ],
+  "sla": {
+    "dias_habiles_resolucion": 10,
+    "primera_respuesta_horas": 48,
+    "escalar_si_supera_dias": 15,
+    "plazo_respuesta_comercio": 15,
+    "politicas": [
+      "POL-SLA-001",
+      "POL-SLA-002",
+      "POL-SLA-003",
+      "POL-EXC-004"
+    ]
+  },
+  "verificacion": {
+    "citas_no_verificables": [],
+    "guardrails_aplicados": [],
+    "restricciones_duras": {
+      "forzar": "Rechazar CB (no elegible)",
+      "por": [
+        "POL-CB-001"
+      ]
+    },
+    "alertas_entrada": []
+  },
+  "juez": {
+    "groundedness": 5,
+    "cumplimiento_politicas": 5,
+    "completitud": 5,
+    "calidad_razonamiento": 4,
+    "accionabilidad": 5,
+    "problemas": [],
+    "veredicto": "aprobar",
+    "score": 4.8
+  },
+  "observabilidad": {
+    "trace_id": "cab56f1952064fab",
+    "latencia_ms": 12,
+    "spans": 9,
+    "llamadas_llm": 0,
+    "tool_calls": 7,
+    "errores": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "costo_usd": 0
+  },
+  "tool_calls": [
+    {
+      "tool": "get_transaction",
+      "args": {
+        "id_transaccion": "TXN-00018"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_event_logs",
+      "args": {
+        "id_transaccion": "TXN-00018"
+      },
+      "ok": true
+    },
+    {
+      "tool": "run_policy_checks",
+      "args": {
+        "id_caso": "CB-1006"
+      },
+      "ok": true
+    },
+    {
+      "tool": "search_policies",
+      "args": {
+        "query": "Producto no recibido Compré en eBay en enero y nunca me llegó el producto. Recién ahora me di cuenta revisando el resumen.",
+        "categoria": "TODAS"
+      },
+      "ok": true
+    },
+    {
+      "tool": "find_similar_cases",
+      "args": {
+        "id_transaccion": "TXN-00018",
+        "motivo": "Producto no recibido",
+        "descripcion": "Compré en eBay en enero y nunca me llegó el producto. Recién ahora me di cuenta revisando el resumen."
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_customer_history",
+      "args": {
+        "id_transaccion": "TXN-00018",
+        "fecha_referencia": "2024-06-15"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_merchant_profile",
+      "args": {
+        "comercio": "eBay"
+      },
+      "ok": true
+    }
+  ],
+  "meta": {
+    "modo": "offline-heuristico",
+    "degradado": null,
+    "cache_hit": false,
+    "prompt_version": "v2",
+    "modelos": "determinístico"
+  }
+}

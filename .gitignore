@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+data/ciri.db
+output/trazas.jsonl
+output/cache_semantico.json
+.DS_Store
+
+# material original recibido (no se versiona)
+/Prueba*.pdf
+/Simila*.xlsx
+output/casos/*.tmp

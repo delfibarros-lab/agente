@@ -1,0 +1,102 @@
+[
+  {
+    "id_caso": "CB-1001",
+    "id_transaccion": "TXN-00005",
+    "fecha_reclamo": "2024-07-20",
+    "motivo": "No reconoce la compra",
+    "descripcion": "No reconozco esta compra en MercadoLibre, yo no hice ninguna operación por teléfono ese día. Quiero que me devuelvan la plata.",
+    "canal_ingreso": "webhook",
+    "nivel_fidelidad": "Standard",
+    "documentacion": ["comprobante", "evidencia_cliente"]
+  },
+  {
+    "id_caso": "CB-1002",
+    "id_transaccion": "TXN-00052",
+    "fecha_reclamo": "2024-03-25",
+    "motivo": "Servicio no prestado",
+    "descripcion": "El hotel canceló mi reserva dos días antes del viaje y Booking nunca me devolvió el dinero. Les escribí varias veces y no contestan.",
+    "canal_ingreso": "formulario",
+    "nivel_fidelidad": "Standard",
+    "documentacion": ["comprobante", "comunicacion_comercio", "evidencia_cliente"]
+  },
+  {
+    "id_caso": "CB-1003",
+    "id_transaccion": "TXN-00069",
+    "fecha_reclamo": "2024-07-18",
+    "motivo": "Cargo duplicado",
+    "descripcion": "Me cobraron dos veces el mismo pedido de Rappi, la app se quedó cargando y después vi dos débitos.",
+    "canal_ingreso": "api",
+    "nivel_fidelidad": "Standard",
+    "documentacion": ["comprobante", "comunicacion_comercio", "evidencia_cliente"]
+  },
+  {
+    "id_caso": "CB-1004",
+    "id_transaccion": "TXN-00042",
+    "fecha_reclamo": "2024-01-20",
+    "motivo": "Fraude con tarjeta robada",
+    "descripcion": "Me robaron la billetera el 4 de enero y al otro día aparece una reserva de Airbnb que no hice. Denuncié la tarjeta el mismo día.",
+    "canal_ingreso": "formulario",
+    "nivel_fidelidad": "Gold",
+    "documentacion": ["comprobante", "evidencia_cliente"]
+  },
+  {
+    "id_caso": "CB-1005",
+    "id_transaccion": "TXN-00063",
+    "fecha_reclamo": "2024-06-30",
+    "motivo": "Suscripción no autorizada",
+    "descripcion": "Netflix me cobró un plan que nunca contraté. Di de baja la cuenta hace meses.",
+    "canal_ingreso": "webhook",
+    "nivel_fidelidad": "Standard",
+    "documentacion": ["comprobante", "comunicacion_comercio", "evidencia_cliente"]
+  },
+  {
+    "id_caso": "CB-1006",
+    "id_transaccion": "TXN-00018",
+    "fecha_reclamo": "2024-06-15",
+    "motivo": "Producto no recibido",
+    "descripcion": "Compré en eBay en enero y nunca me llegó el producto. Recién ahora me di cuenta revisando el resumen.",
+    "canal_ingreso": "formulario",
+    "nivel_fidelidad": "Standard",
+    "documentacion": ["comprobante", "evidencia_cliente"]
+  },
+  {
+    "id_caso": "CB-1007",
+    "id_transaccion": "TXN-00088",
+    "fecha_reclamo": "2024-09-20",
+    "motivo": "No reconoce la compra",
+    "descripcion": "Aparece un cargo de Spotify por más de 4000 dólares. Es imposible, mi plan es el individual.",
+    "canal_ingreso": "api",
+    "nivel_fidelidad": "Standard",
+    "documentacion": ["comprobante", "comunicacion_comercio", "evidencia_cliente"]
+  },
+  {
+    "id_caso": "CB-1008",
+    "id_transaccion": "TXN-00036",
+    "fecha_reclamo": "2024-10-30",
+    "motivo": "Defecto de producto",
+    "descripcion": "El producto llegó roto. Pido el reembolso total.",
+    "canal_ingreso": "webhook",
+    "nivel_fidelidad": "Standard",
+    "documentacion": ["comprobante", "evidencia_cliente"]
+  },
+  {
+    "id_caso": "CB-1009",
+    "id_transaccion": "TXN-00003",
+    "fecha_reclamo": "2025-01-06",
+    "motivo": "Cargo post-cancelación",
+    "descripcion": "Cancelé el servicio el 20 de diciembre y el 25 me volvieron a cobrar. Tengo el mail de confirmación de baja.",
+    "canal_ingreso": "telefono",
+    "nivel_fidelidad": "Platinum",
+    "documentacion": ["comprobante"]
+  },
+  {
+    "id_caso": "CB-1010",
+    "id_transaccion": "TXN-00021",
+    "fecha_reclamo": "2025-01-05",
+    "motivo": "Monto incorrecto",
+    "descripcion": "Me cobraron un monto mayor al que figuraba en AliExpress al momento de pagar.",
+    "canal_ingreso": "api",
+    "nivel_fidelidad": "Standard",
+    "documentacion": ["comprobante", "comunicacion_comercio", "evidencia_cliente"]
+  }
+]

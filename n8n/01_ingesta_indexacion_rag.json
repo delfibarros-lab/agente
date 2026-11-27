@@ -1,0 +1,749 @@
+{
+  "name": "CIRI 01 · Ingesta e indexación RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 · Ingesta e indexación\nCarga el dataset (xlsx) y las políticas (.md) a Postgres y re-indexa **solo los chunks que cambiaron** (content_hash).\n\nChunking por unidad semántica: 1 política / 1 caso / 1 timeline de TXN. Embeddings Cohere multilingual-v3 → pgvector.",
+        "width": 520,
+        "height": 200,
+        "color": 4
+      },
+      "id": "4668a97c-c258-5f9e-bbfa-02b026afe6a9",
+      "name": "Nota 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 2 * * *"
+            }
+          ]
+        }
+      },
+      "id": "aa13dc60-58c9-5e9b-9a93-b8a1e33cf236",
+      "name": "Cron diario 02:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ciri/ingesta",
+        "responseMode": "lastNode",
+        "options": {
+          "binaryPropertyName": "dataset"
+        }
+      },
+      "id": "36e63ad5-4428-55a3-a22b-b17f136dc076",
+      "name": "Webhook carga manual",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        180
+      ],
+      "webhookId": "3c3799e4-d040-46b4-a0ef-cff69ec4b3e5"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/data/ciri/dataset_contracargos.xlsx",
+        "options": {
+          "dataPropertyName": "dataset"
+        }
+      },
+      "id": "2af22569-4fda-5f7b-ab72-c48cbe10e175",
+      "name": "Leer dataset.xlsx",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "9f8ee73f-6d35-5b15-8b67-8df4e78a5320",
+      "name": "Unir fuentes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        920,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "dataset",
+        "options": {
+          "sheetName": "Transacciones",
+          "headerRow": true,
+          "rangeStartRow": 2,
+          "includeEmptyCells": false
+        }
+      },
+      "id": "6e323f2d-f306-56b5-899c-1c46ecdf3edd",
+      "name": "Extraer · Transacciones",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        460,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Renombra columnas a snake_case y agrega la fuente. Las fechas se pasan a ISO.\nconst MAP = {\"ID\": \"id\", \"Cliente\": \"cliente\", \"Comercio\": \"comercio\", \"Monto (USD)\": \"monto_usd\", \"Fecha\": \"fecha\", \"Método de Pago\": \"metodo_pago\", \"País\": \"pais\", \"Canal\": \"canal\", \"Dispositivo\": \"dispositivo\", \"Score Antifraude\": \"score_antifraude\", \"Estado\": \"estado\", \"Notas\": \"notas\"};\nreturn $input.all().map(({json}) => {\n  const row = { _fuente: 'Transacciones' };\n  for (const [k, v] of Object.entries(MAP)) row[v] = json[k] ?? null;\n  if (row.politica) { const [id, titulo] = row.politica.split(' — '); row.id = id.trim(); row.titulo = titulo?.trim(); }\n  return { json: row };\n}).filter(i => Object.values(i.json).some(v => v !== null && v !== ''));"
+      },
+      "id": "0ce677a7-1619-594f-b21e-7af57c5842f0",
+      "name": "Normalizar · Transacciones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "dataset",
+        "options": {
+          "sheetName": "Casos Históricos",
+          "headerRow": true,
+          "rangeStartRow": 2,
+          "includeEmptyCells": false
+        }
+      },
+      "id": "5ac1bfb7-4cfd-563c-bad8-566d9ad5440a",
+      "name": "Extraer · Casos Históricos",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        460,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Renombra columnas a snake_case y agrega la fuente. Las fechas se pasan a ISO.\nconst MAP = {\"ID Caso\": \"id_caso\", \"ID Transacción\": \"id_transaccion\", \"Motivo\": \"motivo\", \"Resolución\": \"resolucion\", \"Tiempo Resolución (días)\": \"tiempo_resolucion_dias\", \"Analista\": \"analista\", \"Observaciones\": \"observaciones\", \"Fecha Apertura\": \"fecha_apertura\", \"Fecha Cierre\": \"fecha_cierre\"};\nreturn $input.all().map(({json}) => {\n  const row = { _fuente: 'Casos Históricos' };\n  for (const [k, v] of Object.entries(MAP)) row[v] = json[k] ?? null;\n  if (row.politica) { const [id, titulo] = row.politica.split(' — '); row.id = id.trim(); row.titulo = titulo?.trim(); }\n  return { json: row };\n}).filter(i => Object.values(i.json).some(v => v !== null && v !== ''));"
+      },
+      "id": "3c89726d-4531-50ca-a520-b4fe3de3c9d2",
+      "name": "Normalizar · Casos Históricos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "dataset",
+        "options": {
+          "sheetName": "Políticas Internas",
+          "headerRow": true,
+          "rangeStartRow": 2,
+          "includeEmptyCells": false
+        }
+      },
+      "id": "e544747f-54da-59cd-a346-bfe38a630014",
+      "name": "Extraer · Políticas Internas",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Renombra columnas a snake_case y agrega la fuente. Las fechas se pasan a ISO.\nconst MAP = {\"Categoría\": \"categoria\", \"Política\": \"politica\", \"Descripción\": \"descripcion\", \"Referencia\": \"referencia\"};\nreturn $input.all().map(({json}) => {\n  const row = { _fuente: 'Políticas Internas' };\n  for (const [k, v] of Object.entries(MAP)) row[v] = json[k] ?? null;\n  if (row.politica) { const [id, titulo] = row.politica.split(' — '); row.id = id.trim(); row.titulo = titulo?.trim(); }\n  return { json: row };\n}).filter(i => Object.values(i.json).some(v => v !== null && v !== ''));"
+      },
+      "id": "d34c7562-635e-55bc-823a-355a1febbbd4",
+      "name": "Normalizar · Políticas Internas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "dataset",
+        "options": {
+          "sheetName": "Logs de Eventos",
+          "headerRow": true,
+          "rangeStartRow": 2,
+          "includeEmptyCells": false
+        }
+      },
+      "id": "290da3ee-f26e-5ed0-87f6-158dab2ffe3c",
+      "name": "Extraer · Logs de Eventos",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        460,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Renombra columnas a snake_case y agrega la fuente. Las fechas se pasan a ISO.\nconst MAP = {\"Timestamp\": \"ts\", \"ID Transacción\": \"id_transaccion\", \"Evento\": \"evento\", \"Servicio / Módulo\": \"servicio\", \"Código\": \"codigo\", \"Detalle\": \"detalle\", \"Severity\": \"severity\"};\nreturn $input.all().map(({json}) => {\n  const row = { _fuente: 'Logs de Eventos' };\n  for (const [k, v] of Object.entries(MAP)) row[v] = json[k] ?? null;\n  if (row.politica) { const [id, titulo] = row.politica.split(' — '); row.id = id.trim(); row.titulo = titulo?.trim(); }\n  return { json: row };\n}).filter(i => Object.values(i.json).some(v => v !== null && v !== ''));"
+      },
+      "id": "d9527525-9539-5956-b786-94fb51003776",
+      "name": "Normalizar · Logs de Eventos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Agrupa por tabla destino; el siguiente nodo ejecuta un upsert por lote (ON CONFLICT DO UPDATE).\nconst TABLE = {'Transacciones':'transacciones','Casos Históricos':'casos_historicos','Políticas Internas':'politicas','Logs de Eventos':'logs_eventos'};\nreturn $input.all().map(i => ({ json: { tabla: TABLE[i.json._fuente], fila: i.json } }));"
+      },
+      "id": "bddf0a80-f9fc-5d72-94b8-13afeaafd84f",
+      "name": "Upsert Postgres",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ciri_upsert($1::text, $2::jsonb);  -- función genérica: inserta/actualiza según PK de cada tabla",
+        "options": {
+          "queryReplacement": "={{ $json.tabla }},={{ JSON.stringify($json.fila) }}"
+        }
+      },
+      "id": "e517dbca-04aa-5349-ac78-90bfeb431879",
+      "name": "Postgres · upsert por tabla",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1360,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1 política = 1 chunk · 1 caso = 1 chunk (con contexto de su TXN) · 1 timeline de logs por TXN = 1 chunk\nconst rows = $input.all().map(i => i.json);\nconst tx = Object.fromEntries(rows.filter(r => r._fuente === 'Transacciones').map(r => [r.id, r]));\nconst band = s => s < 30 ? 'bajo' : s < 60 ? 'medio' : 'alto';\nconst out = [];\nfor (const p of rows.filter(r => r._fuente === 'Políticas Internas'))\n  out.push({ chunk_id: `politica:${p.id}`, fuente: 'politica', ref_id: p.id,\n    contenido: `[${p.id}] ${p.titulo} (categoría ${p.categoria}). ${p.descripcion} Referencia: ${p.referencia}.`,\n    metadata: { categoria: p.categoria } });\nfor (const c of rows.filter(r => r._fuente === 'Casos Históricos')) {\n  const t = tx[c.id_transaccion] || {};\n  out.push({ chunk_id: `caso:${c.id_caso}`, fuente: 'caso', ref_id: c.id_caso,\n    contenido: `Caso ${c.id_caso} sobre ${c.id_transaccion}. Motivo: ${c.motivo}. Resolución: ${c.resolucion} en ${c.tiempo_resolucion_dias} días. Observaciones: ${c.observaciones} Contexto: comercio ${t.comercio}, USD ${t.monto_usd}, ${t.metodo_pago}, canal ${t.canal}, score ${band(t.score_antifraude)}.`,\n    metadata: { motivo: c.motivo, resolucion: c.resolucion, comercio: t.comercio, metodo_pago: t.metodo_pago, canal: t.canal, score_band: band(t.score_antifraude) } });\n}\nconst byTx = {};\nfor (const l of rows.filter(r => r._fuente === 'Logs de Eventos')) (byTx[l.id_transaccion] ??= []).push(l);\nfor (const [id, evs] of Object.entries(byTx)) {\n  evs.sort((a, b) => String(a.ts).localeCompare(String(b.ts)));\n  out.push({ chunk_id: `logs:${id}`, fuente: 'timeline_logs', ref_id: id,\n    contenido: `Timeline de ${id}:\\n` + evs.map(e => `${e.ts} ${e.evento} [${e.servicio} ${e.codigo} ${e.severity}] ${e.detalle}`).join('\\n'),\n    metadata: { eventos: [...new Set(evs.map(e => e.evento))] } });\n}\nconst crypto = require('crypto');\nreturn out.map(c => ({ json: { ...c, content_hash: crypto.createHash('sha256').update(c.contenido).digest('hex').slice(0, 16) } }));"
+      },
+      "id": "826cda88-5e9a-519c-b322-781d352b2172",
+      "name": "Construir chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT chunk_id, content_hash FROM rag_chunks;",
+        "options": {}
+      },
+      "id": "7d1ad938-44c5-536a-b875-201ec52c9063",
+      "name": "Hashes indexados",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1360,
+        240
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const known = Object.fromEntries($('Hashes indexados').all().map(i => [i.json.chunk_id, i.json.content_hash]));\nconst changed = $('Construir chunks').all().filter(i => known[i.json.chunk_id] !== i.json.content_hash);\nif (!changed.length) return [{ json: { _skip: true, mensaje: 'RAG al día, nada para re-indexar' } }];\nreturn changed;"
+      },
+      "id": "3202fc42-8c1e-5786-83bb-73b67962ea64",
+      "name": "Solo chunks nuevos/cambiados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json._skip }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c5dc30d-135a-5d58-add4-8dadcda15174",
+      "name": "¿Hay cambios?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "rag_chunks_lc",
+        "options": {
+          "columnNames": {
+            "values": {
+              "idColumnName": "id",
+              "vectorColumnName": "embedding",
+              "contentColumnName": "text",
+              "metadataColumnName": "metadata"
+            }
+          }
+        }
+      },
+      "id": "f25a6180-c990-50ce-86a6-de14ecce3f4a",
+      "name": "PGVector · insertar",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1,
+      "position": [
+        2040,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "id": "a4fae982-ec47-5b5a-a8e4-2b0f10d605a9",
+      "name": "Embeddings Cohere multilingual",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        440
+      ],
+      "credentials": {
+        "cohereApi": {
+          "id": "cohere-ciri",
+          "name": "Cohere"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.contenido }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "chunk_id",
+                "value": "={{ $json.chunk_id }}"
+              },
+              {
+                "name": "fuente",
+                "value": "={{ $json.fuente }}"
+              },
+              {
+                "name": "ref_id",
+                "value": "={{ $json.ref_id }}"
+              },
+              {
+                "name": "content_hash",
+                "value": "={{ $json.content_hash }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "373d7c6b-d102-5daf-8ffd-e101ee21ddc1",
+      "name": "Loader con metadata",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        2140,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 4000,
+        "chunkOverlap": 0
+      },
+      "id": "f9ac0ef3-388c-5d72-9c07-06ec15b25c74",
+      "name": "Splitter (no parte unidades)",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO rag_chunks (chunk_id, fuente, ref_id, contenido, metadata, content_hash)\nVALUES ($1, $2, $3, $4, $5::jsonb, $6)\nON CONFLICT (chunk_id) DO UPDATE SET contenido = EXCLUDED.contenido, metadata = EXCLUDED.metadata,\n  content_hash = EXCLUDED.content_hash, indexed_at = now();",
+        "options": {
+          "queryReplacement": "={{ $('Solo chunks nuevos/cambiados').item.json.chunk_id }},={{ $('Solo chunks nuevos/cambiados').item.json.fuente }},={{ $('Solo chunks nuevos/cambiados').item.json.ref_id }},={{ $('Solo chunks nuevos/cambiados').item.json.contenido }},={{ JSON.stringify($('Solo chunks nuevos/cambiados').item.json.metadata) }},={{ $('Solo chunks nuevos/cambiados').item.json.content_hash }}"
+        }
+      },
+      "id": "eebbdb0f-c58e-5180-b791-92ef3646e3b3",
+      "name": "Registrar hash",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2280,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Leer dataset.xlsx": {
+      "main": [
+        [
+          {
+            "node": "Extraer · Transacciones",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extraer · Casos Históricos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extraer · Políticas Internas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extraer · Logs de Eventos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook carga manual": {
+      "main": [
+        [
+          {
+            "node": "Extraer · Transacciones",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extraer · Casos Históricos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extraer · Políticas Internas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extraer · Logs de Eventos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer · Transacciones": {
+      "main": [
+        [
+          {
+            "node": "Normalizar · Transacciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar · Transacciones": {
+      "main": [
+        [
+          {
+            "node": "Unir fuentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer · Casos Históricos": {
+      "main": [
+        [
+          {
+            "node": "Normalizar · Casos Históricos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar · Casos Históricos": {
+      "main": [
+        [
+          {
+            "node": "Unir fuentes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extraer · Políticas Internas": {
+      "main": [
+        [
+          {
+            "node": "Normalizar · Políticas Internas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar · Políticas Internas": {
+      "main": [
+        [
+          {
+            "node": "Unir fuentes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Extraer · Logs de Eventos": {
+      "main": [
+        [
+          {
+            "node": "Normalizar · Logs de Eventos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar · Logs de Eventos": {
+      "main": [
+        [
+          {
+            "node": "Unir fuentes",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Cron diario 02:00": {
+      "main": [
+        [
+          {
+            "node": "Leer dataset.xlsx",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir fuentes": {
+      "main": [
+        [
+          {
+            "node": "Upsert Postgres",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Construir chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Postgres": {
+      "main": [
+        [
+          {
+            "node": "Postgres · upsert por tabla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir chunks": {
+      "main": [
+        [
+          {
+            "node": "Hashes indexados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hashes indexados": {
+      "main": [
+        [
+          {
+            "node": "Solo chunks nuevos/cambiados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo chunks nuevos/cambiados": {
+      "main": [
+        [
+          {
+            "node": "¿Hay cambios?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay cambios?": {
+      "main": [
+        [
+          {
+            "node": "PGVector · insertar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PGVector · insertar": {
+      "main": [
+        [
+          {
+            "node": "Registrar hash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere multilingual": {
+      "ai_embedding": [
+        [
+          {
+            "node": "PGVector · insertar",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loader con metadata": {
+      "ai_document": [
+        [
+          {
+            "node": "PGVector · insertar",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Splitter (no parte unidades)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Loader con metadata",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "errorWorkflow": "CIRI-05"
+  },
+  "tags": [
+    {
+      "name": "ciri"
+    },
+    {
+      "name": "ingesta"
+    },
+    {
+      "name": "rag"
+    }
+  ],
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

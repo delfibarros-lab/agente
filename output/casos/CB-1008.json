@@ -1,0 +1,299 @@
+{
+  "id_analisis": "AN-CB-1008-73bc0f",
+  "caso": {
+    "id_caso": "CB-1008",
+    "id_transaccion": "TXN-00036",
+    "fecha_reclamo": "2024-10-30",
+    "motivo": "Defecto de producto",
+    "descripcion": "El producto llegó roto. Pido el reembolso total.",
+    "canal_ingreso": "webhook",
+    "nivel_fidelidad": "Standard",
+    "documentacion": [
+      "comprobante",
+      "evidencia_cliente"
+    ]
+  },
+  "transaccion": {
+    "id": "TXN-00036",
+    "cliente": "CLI-•••01",
+    "comercio": "TiendaNube",
+    "monto_usd": 2983.46,
+    "fecha": "2024-10-15",
+    "metodo_pago": "Crédito Visa",
+    "pais": "BRA",
+    "canal": "IVR",
+    "dispositivo": "Samsung S23",
+    "score_antifraude": 64,
+    "estado": "En disputa",
+    "notas": null,
+    "comercio_internacional": 0
+  },
+  "triage": {
+    "categoria": "disputa_comercial",
+    "prioridad": "P2",
+    "ruta": "analista",
+    "justificacion": "Defecto de producto → disputa_comercial; P2 por monto y señales estándar."
+  },
+  "recomendacion": {
+    "resumen": "Defecto de producto sobre TXN-00036 (TiendaNube, USD 2,983.46). Recomendación: Solicitar documentación. Sin los tres elementos de POL-CB-002 el caso no puede avanzar.",
+    "categoria_motivo": "disputa_comercial",
+    "resolucion_sugerida": "Solicitar documentación",
+    "confianza": 0.8,
+    "razonamiento": [
+      {
+        "paso": "Hechos de la transacción",
+        "conclusion": "TiendaNube · USD 2,983.46 · Crédito Visa · canal IVR (Samsung S23) · score 64 · estado 'En disputa'. Reclamo a 15 días de la operación.",
+        "evidencia": [
+          "TXN-00036"
+        ]
+      },
+      {
+        "paso": "Timeline de procesamiento",
+        "conclusion": "1 eventos: PAYMENT_COMPLETED. Sin WARN/ERROR.",
+        "evidencia": [
+          "TXN-00036"
+        ]
+      },
+      {
+        "paso": "Políticas y reglas",
+        "conclusion": "Operación IVR por USD 2,983.46; el límite por operación es USD 500. No debió autorizarse.",
+        "evidencia": [
+          "POL-CB-002",
+          "POL-CB-004",
+          "POL-FRD-003",
+          "POL-FRD-004"
+        ]
+      },
+      {
+        "paso": "Precedentes",
+        "conclusion": "CB-0034 → A favor del cliente, CB-0028 → A favor del comercio, CB-0045 → En escalación. Resoluciones divergentes para casos parecidos: se usan como contexto, no como regla.",
+        "evidencia": [
+          "CB-0034",
+          "CB-0028",
+          "CB-0045"
+        ]
+      },
+      {
+        "paso": "Historial cliente / comercio",
+        "conclusion": "Cliente con 5 CBs (3 en 6 meses). TiendaNube: tasa CB 100% vs cartera 70%, win-rate del comercio 33%.",
+        "evidencia": [
+          "CB-0003",
+          "CB-0011",
+          "CB-0029"
+        ]
+      },
+      {
+        "paso": "Conclusión",
+        "conclusion": "Sin los tres elementos de POL-CB-002 el caso no puede avanzar.",
+        "evidencia": [
+          "POL-CB-002",
+          "POL-CB-004",
+          "POL-FRD-003"
+        ]
+      }
+    ],
+    "politicas_aplicadas": [
+      {
+        "id": "POL-CB-002",
+        "como_aplica": "Faltan elementos obligatorios: comunicacion_comercio. El caso no puede avanzar sin ellos."
+      },
+      {
+        "id": "POL-FRD-003",
+        "como_aplica": "Operación IVR por USD 2,983.46; el límite por operación es USD 500. No debió autorizarse."
+      }
+    ],
+    "casos_similares_usados": [
+      {
+        "id_caso": "CB-0034",
+        "relevancia": "score 0.8 · coincide en motivo, metodo_pago, score_band · A favor del cliente"
+      },
+      {
+        "id_caso": "CB-0028",
+        "relevancia": "score 0.709 · coincide en motivo, canal · A favor del comercio"
+      },
+      {
+        "id_caso": "CB-0045",
+        "relevancia": "score 0.686 · coincide en motivo, monto±30% · En escalación"
+      }
+    ],
+    "errores_operativos": [
+      {
+        "tipo": "limite_ivr_excedido",
+        "descripcion": "Operación IVR por USD 2,983.46; el límite por operación es USD 500. No debió autorizarse.",
+        "evidencia": [
+          "TXN-00036"
+        ],
+        "responsable_sugerido": "Riesgo / Prevención de fraude"
+      },
+      {
+        "tipo": "logs_anteriores_a_txn",
+        "descripcion": "1 evento(s) de log con timestamp anterior a la fecha de la transacción: desfase de relojes o ingesta que pisa el timestamp original.",
+        "evidencia": [
+          "TXN-00036@2024-01-01 11:40:57"
+        ],
+        "responsable_sugerido": "Data Engineering"
+      }
+    ],
+    "oportunidades_mejora": [
+      {
+        "titulo": "Aplicar el límite IVR en el autorizador",
+        "descripcion": "Hoy se autorizan operaciones IVR > USD 500 que la política prohíbe. Regla dura en el gateway antes de la autorización.",
+        "impacto": "alto"
+      },
+      {
+        "titulo": "Corregir timestamps del pipeline de logs",
+        "descripcion": "Eventos fechados antes de su transacción rompen la reconstrucción de timeline y la auditoría.",
+        "impacto": "medio"
+      },
+      {
+        "titulo": "Checklist de documentación en el formulario de ingreso",
+        "descripcion": "Pedir los 3 elementos de POL-CB-002 en el alta evita idas y vueltas.",
+        "impacto": "medio"
+      }
+    ],
+    "proximos_pasos": [
+      "Pedir la documentación faltante al cliente",
+      "Pausar el reloj de SLA hasta recibirla",
+      "Abrir ticket de mejora con los errores operativos detectados",
+      "SLA: primera respuesta en 48h hábiles, resolución en 10 días hábiles"
+    ],
+    "requiere_humano": false,
+    "motivo_derivacion": "",
+    "respuesta_cliente": "Hola, para avanzar con tu reclamo necesitamos que nos envíes algo más de información. Te dejamos el detalle de lo que falta. Operación de TiendaNube por USD 2,983.46."
+  },
+  "hallazgos_reglas": [
+    {
+      "regla": "documentacion_incompleta",
+      "tipo": "elegibilidad",
+      "severidad": "media",
+      "detalle": "Faltan elementos obligatorios: comunicacion_comercio. El caso no puede avanzar sin ellos.",
+      "efecto": "pendiente_documentacion",
+      "politica": "POL-CB-002",
+      "evidencia": [
+        "CB-1008"
+      ]
+    },
+    {
+      "regla": "limite_ivr_excedido",
+      "tipo": "error_operativo",
+      "severidad": "alta",
+      "detalle": "Operación IVR por USD 2,983.46; el límite por operación es USD 500. No debió autorizarse.",
+      "efecto": "informativo",
+      "politica": "POL-FRD-003",
+      "evidencia": [
+        "TXN-00036"
+      ]
+    },
+    {
+      "regla": "logs_anteriores_a_txn",
+      "tipo": "calidad_dato",
+      "severidad": "baja",
+      "detalle": "1 evento(s) de log con timestamp anterior a la fecha de la transacción: desfase de relojes o ingesta que pisa el timestamp original.",
+      "efecto": "informativo",
+      "politica": null,
+      "evidencia": [
+        "TXN-00036@2024-01-01 11:40:57"
+      ]
+    }
+  ],
+  "sla": {
+    "dias_habiles_resolucion": 10,
+    "primera_respuesta_horas": 48,
+    "escalar_si_supera_dias": 15,
+    "plazo_respuesta_comercio": 10,
+    "politicas": [
+      "POL-SLA-001",
+      "POL-SLA-002",
+      "POL-SLA-003"
+    ]
+  },
+  "verificacion": {
+    "citas_no_verificables": [],
+    "guardrails_aplicados": [],
+    "restricciones_duras": {},
+    "alertas_entrada": []
+  },
+  "juez": {
+    "groundedness": 5,
+    "cumplimiento_politicas": 5,
+    "completitud": 5,
+    "calidad_razonamiento": 4,
+    "accionabilidad": 5,
+    "problemas": [],
+    "veredicto": "aprobar",
+    "score": 4.8
+  },
+  "observabilidad": {
+    "trace_id": "73bc0ff03a674867",
+    "latencia_ms": 12,
+    "spans": 9,
+    "llamadas_llm": 0,
+    "tool_calls": 7,
+    "errores": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "costo_usd": 0
+  },
+  "tool_calls": [
+    {
+      "tool": "get_transaction",
+      "args": {
+        "id_transaccion": "TXN-00036"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_event_logs",
+      "args": {
+        "id_transaccion": "TXN-00036"
+      },
+      "ok": true
+    },
+    {
+      "tool": "run_policy_checks",
+      "args": {
+        "id_caso": "CB-1008"
+      },
+      "ok": true
+    },
+    {
+      "tool": "search_policies",
+      "args": {
+        "query": "Defecto de producto El producto llegó roto. Pido el reembolso total.",
+        "categoria": "TODAS"
+      },
+      "ok": true
+    },
+    {
+      "tool": "find_similar_cases",
+      "args": {
+        "id_transaccion": "TXN-00036",
+        "motivo": "Defecto de producto",
+        "descripcion": "El producto llegó roto. Pido el reembolso total."
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_customer_history",
+      "args": {
+        "id_transaccion": "TXN-00036",
+        "fecha_referencia": "2024-10-30"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_merchant_profile",
+      "args": {
+        "comercio": "TiendaNube"
+      },
+      "ok": true
+    }
+  ],
+  "meta": {
+    "modo": "offline-heuristico",
+    "degradado": null,
+    "cache_hit": false,
+    "prompt_version": "v2",
+    "modelos": "determinístico"
+  }
+}

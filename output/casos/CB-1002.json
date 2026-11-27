@@ -1,0 +1,299 @@
+{
+  "id_analisis": "AN-CB-1002-c0ee5c",
+  "caso": {
+    "id_caso": "CB-1002",
+    "id_transaccion": "TXN-00052",
+    "fecha_reclamo": "2024-03-25",
+    "motivo": "Servicio no prestado",
+    "descripcion": "El hotel canceló mi reserva dos días antes del viaje y Booking nunca me devolvió el dinero. Les escribí varias veces y no contestan.",
+    "canal_ingreso": "formulario",
+    "nivel_fidelidad": "Standard",
+    "documentacion": [
+      "comprobante",
+      "comunicacion_comercio",
+      "evidencia_cliente"
+    ]
+  },
+  "transaccion": {
+    "id": "TXN-00052",
+    "cliente": "CLI-•••40",
+    "comercio": "Booking",
+    "monto_usd": 3185.94,
+    "fecha": "2024-03-04",
+    "metodo_pago": "BNPL",
+    "pais": "CHL",
+    "canal": "IVR",
+    "dispositivo": "Chrome/Win",
+    "score_antifraude": 85,
+    "estado": "Contracargo iniciado",
+    "notas": null,
+    "comercio_internacional": 1
+  },
+  "triage": {
+    "categoria": "disputa_comercial",
+    "prioridad": "P1",
+    "ruta": "analista_senior",
+    "justificacion": "Servicio no prestado → disputa_comercial; P1 por monto > USD 3.000."
+  },
+  "recomendacion": {
+    "resumen": "Servicio no prestado sobre TXN-00052 (Booking, USD 3,185.94). Recomendación: A favor del cliente. Restricción dura por POL-EXC-004.",
+    "categoria_motivo": "disputa_comercial",
+    "resolucion_sugerida": "A favor del cliente",
+    "confianza": 0.92,
+    "razonamiento": [
+      {
+        "paso": "Hechos de la transacción",
+        "conclusion": "Booking · USD 3,185.94 · BNPL · canal IVR (Chrome/Win) · score 85 · estado 'Contracargo iniciado'. Reclamo a 21 días de la operación.",
+        "evidencia": [
+          "TXN-00052"
+        ]
+      },
+      {
+        "paso": "Timeline de procesamiento",
+        "conclusion": "1 eventos: MERCHANT_NO_RESPONSE. Alertas: MERCHANT_NO_RESPONSE.",
+        "evidencia": [
+          "TXN-00052@2024-01-02 01:49:26"
+        ]
+      },
+      {
+        "paso": "Políticas y reglas",
+        "conclusion": "Operación IVR por USD 3,185.94; el límite por operación es USD 500. No debió autorizarse.; El comercio no respondió dentro de los 15 días hábiles: corresponde resolver a favor del cliente.",
+        "evidencia": [
+          "POL-EXC-004",
+          "POL-FRD-001",
+          "POL-FRD-003",
+          "POL-SLA-002"
+        ]
+      },
+      {
+        "paso": "Precedentes",
+        "conclusion": "CB-0023 → A favor del comercio, CB-0016 → En escalación, CB-0026 → En escalación. Resoluciones divergentes para casos parecidos: se usan como contexto, no como regla.",
+        "evidencia": [
+          "CB-0023",
+          "CB-0016",
+          "CB-0026"
+        ]
+      },
+      {
+        "paso": "Historial cliente / comercio",
+        "conclusion": "Cliente con 2 CBs (1 en 6 meses). Booking: tasa CB 78% vs cartera 70%, win-rate del comercio 33%.",
+        "evidencia": [
+          "CB-0036"
+        ]
+      },
+      {
+        "paso": "Conclusión",
+        "conclusion": "Restricción dura por POL-EXC-004.",
+        "evidencia": [
+          "POL-EXC-004",
+          "POL-FRD-001",
+          "POL-FRD-003"
+        ]
+      }
+    ],
+    "politicas_aplicadas": [
+      {
+        "id": "POL-FRD-003",
+        "como_aplica": "Operación IVR por USD 3,185.94; el límite por operación es USD 500. No debió autorizarse."
+      },
+      {
+        "id": "POL-EXC-004",
+        "como_aplica": "El comercio no respondió dentro de los 15 días hábiles: corresponde resolver a favor del cliente."
+      }
+    ],
+    "casos_similares_usados": [
+      {
+        "id_caso": "CB-0023",
+        "relevancia": "score 0.775 · coincide en comercio, metodo_pago, canal, score_band · A favor del comercio"
+      },
+      {
+        "id_caso": "CB-0016",
+        "relevancia": "score 0.759 · coincide en motivo, score_band, monto±30% · En escalación"
+      },
+      {
+        "id_caso": "CB-0026",
+        "relevancia": "score 0.647 · coincide en motivo · En escalación"
+      }
+    ],
+    "errores_operativos": [
+      {
+        "tipo": "limite_ivr_excedido",
+        "descripcion": "Operación IVR por USD 3,185.94; el límite por operación es USD 500. No debió autorizarse.",
+        "evidencia": [
+          "TXN-00052"
+        ],
+        "responsable_sugerido": "Riesgo / Prevención de fraude"
+      },
+      {
+        "tipo": "logs_anteriores_a_txn",
+        "descripcion": "1 evento(s) de log con timestamp anterior a la fecha de la transacción: desfase de relojes o ingesta que pisa el timestamp original.",
+        "evidencia": [
+          "TXN-00052@2024-01-02 01:49:26"
+        ],
+        "responsable_sugerido": "Data Engineering"
+      }
+    ],
+    "oportunidades_mejora": [
+      {
+        "titulo": "Aplicar el límite IVR en el autorizador",
+        "descripcion": "Hoy se autorizan operaciones IVR > USD 500 que la política prohíbe. Regla dura en el gateway antes de la autorización.",
+        "impacto": "alto"
+      },
+      {
+        "titulo": "Corregir timestamps del pipeline de logs",
+        "descripcion": "Eventos fechados antes de su transacción rompen la reconstrucción de timeline y la auditoría.",
+        "impacto": "medio"
+      }
+    ],
+    "proximos_pasos": [
+      "Acreditar el monto al cliente",
+      "Cerrar el CB y notificar al comercio",
+      "Abrir ticket de mejora con los errores operativos detectados",
+      "SLA: primera respuesta en 48h hábiles, resolución en 10 días hábiles"
+    ],
+    "requiere_humano": true,
+    "motivo_derivacion": "monto USD 3,186 > 3000",
+    "respuesta_cliente": "Hola, revisamos tu reclamo y vamos a reintegrarte el importe. Lo vas a ver acreditado en los próximos días hábiles. Operación de Booking por USD 3,185.94."
+  },
+  "hallazgos_reglas": [
+    {
+      "regla": "limite_ivr_excedido",
+      "tipo": "error_operativo",
+      "severidad": "alta",
+      "detalle": "Operación IVR por USD 3,185.94; el límite por operación es USD 500. No debió autorizarse.",
+      "efecto": "informativo",
+      "politica": "POL-FRD-003",
+      "evidencia": [
+        "TXN-00052"
+      ]
+    },
+    {
+      "regla": "comercio_sin_respuesta",
+      "tipo": "elegibilidad",
+      "severidad": "alta",
+      "detalle": "El comercio no respondió dentro de los 15 días hábiles: corresponde resolver a favor del cliente.",
+      "efecto": "favor_cliente",
+      "politica": "POL-EXC-004",
+      "evidencia": [
+        "TXN-00052"
+      ]
+    },
+    {
+      "regla": "logs_anteriores_a_txn",
+      "tipo": "calidad_dato",
+      "severidad": "baja",
+      "detalle": "1 evento(s) de log con timestamp anterior a la fecha de la transacción: desfase de relojes o ingesta que pisa el timestamp original.",
+      "efecto": "informativo",
+      "politica": null,
+      "evidencia": [
+        "TXN-00052@2024-01-02 01:49:26"
+      ]
+    }
+  ],
+  "sla": {
+    "dias_habiles_resolucion": 10,
+    "primera_respuesta_horas": 48,
+    "escalar_si_supera_dias": 15,
+    "plazo_respuesta_comercio": 15,
+    "politicas": [
+      "POL-SLA-001",
+      "POL-SLA-002",
+      "POL-SLA-003",
+      "POL-EXC-004"
+    ]
+  },
+  "verificacion": {
+    "citas_no_verificables": [],
+    "guardrails_aplicados": [],
+    "restricciones_duras": {
+      "forzar": "A favor del cliente",
+      "por": [
+        "POL-EXC-004"
+      ]
+    },
+    "alertas_entrada": []
+  },
+  "juez": {
+    "groundedness": 5,
+    "cumplimiento_politicas": 5,
+    "completitud": 5,
+    "calidad_razonamiento": 4,
+    "accionabilidad": 5,
+    "problemas": [],
+    "veredicto": "aprobar",
+    "score": 4.8
+  },
+  "observabilidad": {
+    "trace_id": "c0ee5c7dd7e64ae1",
+    "latencia_ms": 12,
+    "spans": 9,
+    "llamadas_llm": 0,
+    "tool_calls": 7,
+    "errores": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "costo_usd": 0
+  },
+  "tool_calls": [
+    {
+      "tool": "get_transaction",
+      "args": {
+        "id_transaccion": "TXN-00052"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_event_logs",
+      "args": {
+        "id_transaccion": "TXN-00052"
+      },
+      "ok": true
+    },
+    {
+      "tool": "run_policy_checks",
+      "args": {
+        "id_caso": "CB-1002"
+      },
+      "ok": true
+    },
+    {
+      "tool": "search_policies",
+      "args": {
+        "query": "Servicio no prestado El hotel canceló mi reserva dos días antes del viaje y Booking nunca me devolvió el dinero. Les escribí varias veces y no contestan.",
+        "categoria": "TODAS"
+      },
+      "ok": true
+    },
+    {
+      "tool": "find_similar_cases",
+      "args": {
+        "id_transaccion": "TXN-00052",
+        "motivo": "Servicio no prestado",
+        "descripcion": "El hotel canceló mi reserva dos días antes del viaje y Booking nunca me devolvió el dinero. Les escribí varias veces y no contestan."
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_customer_history",
+      "args": {
+        "id_transaccion": "TXN-00052",
+        "fecha_referencia": "2024-03-25"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_merchant_profile",
+      "args": {
+        "comercio": "Booking"
+      },
+      "ok": true
+    }
+  ],
+  "meta": {
+    "modo": "offline-heuristico",
+    "degradado": null,
+    "cache_hit": false,
+    "prompt_version": "v2",
+    "modelos": "determinístico"
+  }
+}

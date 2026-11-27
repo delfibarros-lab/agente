@@ -1,0 +1,294 @@
+{
+  "id_analisis": "AN-CB-1007-c4c702",
+  "caso": {
+    "id_caso": "CB-1007",
+    "id_transaccion": "TXN-00088",
+    "fecha_reclamo": "2024-09-20",
+    "motivo": "No reconoce la compra",
+    "descripcion": "Aparece un cargo de Spotify por más de 4000 dólares. Es imposible, mi plan es el individual.",
+    "canal_ingreso": "api",
+    "nivel_fidelidad": "Standard",
+    "documentacion": [
+      "comprobante",
+      "comunicacion_comercio",
+      "evidencia_cliente"
+    ]
+  },
+  "transaccion": {
+    "id": "TXN-00088",
+    "cliente": "CLI-•••09",
+    "comercio": "Spotify",
+    "monto_usd": 4169.27,
+    "fecha": "2024-09-08",
+    "metodo_pago": "Crédito Visa",
+    "pais": "ARG",
+    "canal": "IVR",
+    "dispositivo": "Chrome/Win",
+    "score_antifraude": 60,
+    "estado": "Contracargo iniciado",
+    "notas": null,
+    "comercio_internacional": 1
+  },
+  "triage": {
+    "categoria": "fraude",
+    "prioridad": "P1",
+    "ruta": "equipo_fraude",
+    "justificacion": "No reconoce la compra → fraude; P1 por monto > USD 3.000."
+  },
+  "recomendacion": {
+    "resumen": "No reconoce la compra sobre TXN-00088 (Spotify, USD 4,169.27). Recomendación: Escalar a supervisor. Señales de fraude (geo / canal fuera de límite) sin evidencia concluyente: va a equipo de fraude.",
+    "categoria_motivo": "fraude",
+    "resolucion_sugerida": "Escalar a supervisor",
+    "confianza": 0.68,
+    "razonamiento": [
+      {
+        "paso": "Hechos de la transacción",
+        "conclusion": "Spotify · USD 4,169.27 · Crédito Visa · canal IVR (Chrome/Win) · score 60 · estado 'Contracargo iniciado'. Reclamo a 12 días de la operación.",
+        "evidencia": [
+          "TXN-00088"
+        ]
+      },
+      {
+        "paso": "Timeline de procesamiento",
+        "conclusion": "3 eventos: AUTH_REQUEST → AUTH_APPROVED → GEO_ANOMALY. Alertas: GEO_ANOMALY.",
+        "evidencia": [
+          "TXN-00088@2024-01-02 15:21:43"
+        ]
+      },
+      {
+        "paso": "Políticas y reglas",
+        "conclusion": "Operación IVR por USD 4,169.27; el límite por operación es USD 500. No debió autorizarse.",
+        "evidencia": [
+          "POL-EXC-001",
+          "POL-EXC-002",
+          "POL-FRD-002",
+          "POL-FRD-003"
+        ]
+      },
+      {
+        "paso": "Precedentes",
+        "conclusion": "CB-0047 → Caso cerrado sin resolución, CB-0007 → En escalación, CB-0018 → A favor del comercio. Resoluciones divergentes para casos parecidos: se usan como contexto, no como regla.",
+        "evidencia": [
+          "CB-0047",
+          "CB-0007",
+          "CB-0018"
+        ]
+      },
+      {
+        "paso": "Historial cliente / comercio",
+        "conclusion": "Cliente con 1 CBs (1 en 6 meses). Spotify: tasa CB 44% vs cartera 70%, win-rate del comercio 100%.",
+        "evidencia": [
+          "CB-0035"
+        ]
+      },
+      {
+        "paso": "Conclusión",
+        "conclusion": "Señales de fraude (geo / canal fuera de límite) sin evidencia concluyente: va a equipo de fraude.",
+        "evidencia": [
+          "POL-EXC-001",
+          "POL-EXC-002",
+          "POL-FRD-002"
+        ]
+      }
+    ],
+    "politicas_aplicadas": [
+      {
+        "id": "POL-FRD-003",
+        "como_aplica": "Operación IVR por USD 4,169.27; el límite por operación es USD 500. No debió autorizarse."
+      },
+      {
+        "id": "POL-FRD-002",
+        "como_aplica": "Señal geográfica: Anomalía geográfica detectada. País actual: MEX. Último: USA.."
+      }
+    ],
+    "casos_similares_usados": [
+      {
+        "id_caso": "CB-0047",
+        "relevancia": "score 0.85 · coincide en motivo, metodo_pago, canal, monto±30% · Caso cerrado sin resolución"
+      },
+      {
+        "id_caso": "CB-0007",
+        "relevancia": "score 0.713 · coincide en motivo, score_band · En escalación"
+      },
+      {
+        "id_caso": "CB-0018",
+        "relevancia": "score 0.701 · coincide en motivo, canal · A favor del comercio"
+      }
+    ],
+    "errores_operativos": [
+      {
+        "tipo": "limite_ivr_excedido",
+        "descripcion": "Operación IVR por USD 4,169.27; el límite por operación es USD 500. No debió autorizarse.",
+        "evidencia": [
+          "TXN-00088"
+        ],
+        "responsable_sugerido": "Riesgo / Prevención de fraude"
+      },
+      {
+        "tipo": "logs_anteriores_a_txn",
+        "descripcion": "3 evento(s) de log con timestamp anterior a la fecha de la transacción: desfase de relojes o ingesta que pisa el timestamp original.",
+        "evidencia": [
+          "TXN-00088@2024-01-01 08:55:59"
+        ],
+        "responsable_sugerido": "Data Engineering"
+      }
+    ],
+    "oportunidades_mejora": [
+      {
+        "titulo": "Aplicar el límite IVR en el autorizador",
+        "descripcion": "Hoy se autorizan operaciones IVR > USD 500 que la política prohíbe. Regla dura en el gateway antes de la autorización.",
+        "impacto": "alto"
+      },
+      {
+        "titulo": "Corregir timestamps del pipeline de logs",
+        "descripcion": "Eventos fechados antes de su transacción rompen la reconstrucción de timeline y la auditoría.",
+        "impacto": "medio"
+      }
+    ],
+    "proximos_pasos": [
+      "Asignar a supervisor de área",
+      "Adjuntar este análisis al ticket",
+      "Abrir ticket de mejora con los errores operativos detectados",
+      "SLA: primera respuesta en 48h hábiles, resolución en 10 días hábiles"
+    ],
+    "requiere_humano": true,
+    "motivo_derivacion": "confianza 0.68 < 0.75; monto USD 4,169 > 3000; el propio agente pide escalar",
+    "respuesta_cliente": "Hola, tu reclamo necesita una revisión adicional de nuestro equipo especializado. Te vamos a contactar con novedades dentro del plazo informado. Operación de Spotify por USD 4,169.27."
+  },
+  "hallazgos_reglas": [
+    {
+      "regla": "limite_ivr_excedido",
+      "tipo": "error_operativo",
+      "severidad": "alta",
+      "detalle": "Operación IVR por USD 4,169.27; el límite por operación es USD 500. No debió autorizarse.",
+      "efecto": "informativo",
+      "politica": "POL-FRD-003",
+      "evidencia": [
+        "TXN-00088"
+      ]
+    },
+    {
+      "regla": "anomalia_geografica",
+      "tipo": "riesgo",
+      "severidad": "media",
+      "detalle": "Señal geográfica: Anomalía geográfica detectada. País actual: MEX. Último: USA..",
+      "efecto": "informativo",
+      "politica": "POL-FRD-002",
+      "evidencia": [
+        "TXN-00088"
+      ]
+    },
+    {
+      "regla": "logs_anteriores_a_txn",
+      "tipo": "calidad_dato",
+      "severidad": "baja",
+      "detalle": "3 evento(s) de log con timestamp anterior a la fecha de la transacción: desfase de relojes o ingesta que pisa el timestamp original.",
+      "efecto": "informativo",
+      "politica": null,
+      "evidencia": [
+        "TXN-00088@2024-01-01 08:55:59"
+      ]
+    }
+  ],
+  "sla": {
+    "dias_habiles_resolucion": 10,
+    "primera_respuesta_horas": 48,
+    "escalar_si_supera_dias": 15,
+    "plazo_respuesta_comercio": 15,
+    "politicas": [
+      "POL-SLA-001",
+      "POL-SLA-002",
+      "POL-SLA-003",
+      "POL-EXC-004"
+    ]
+  },
+  "verificacion": {
+    "citas_no_verificables": [],
+    "guardrails_aplicados": [],
+    "restricciones_duras": {},
+    "alertas_entrada": []
+  },
+  "juez": {
+    "groundedness": 5,
+    "cumplimiento_politicas": 5,
+    "completitud": 5,
+    "calidad_razonamiento": 4,
+    "accionabilidad": 5,
+    "problemas": [],
+    "veredicto": "aprobar",
+    "score": 4.8
+  },
+  "observabilidad": {
+    "trace_id": "c4c702569f464c28",
+    "latencia_ms": 12,
+    "spans": 9,
+    "llamadas_llm": 0,
+    "tool_calls": 7,
+    "errores": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "costo_usd": 0
+  },
+  "tool_calls": [
+    {
+      "tool": "get_transaction",
+      "args": {
+        "id_transaccion": "TXN-00088"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_event_logs",
+      "args": {
+        "id_transaccion": "TXN-00088"
+      },
+      "ok": true
+    },
+    {
+      "tool": "run_policy_checks",
+      "args": {
+        "id_caso": "CB-1007"
+      },
+      "ok": true
+    },
+    {
+      "tool": "search_policies",
+      "args": {
+        "query": "No reconoce la compra Aparece un cargo de Spotify por más de 4000 dólares. Es imposible, mi plan es el individual.",
+        "categoria": "TODAS"
+      },
+      "ok": true
+    },
+    {
+      "tool": "find_similar_cases",
+      "args": {
+        "id_transaccion": "TXN-00088",
+        "motivo": "No reconoce la compra",
+        "descripcion": "Aparece un cargo de Spotify por más de 4000 dólares. Es imposible, mi plan es el individual."
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_customer_history",
+      "args": {
+        "id_transaccion": "TXN-00088",
+        "fecha_referencia": "2024-09-20"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_merchant_profile",
+      "args": {
+        "comercio": "Spotify"
+      },
+      "ok": true
+    }
+  ],
+  "meta": {
+    "modo": "offline-heuristico",
+    "degradado": null,
+    "cache_hit": false,
+    "prompt_version": "v2",
+    "modelos": "determinístico"
+  }
+}

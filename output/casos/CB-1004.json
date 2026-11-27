@@ -1,0 +1,309 @@
+{
+  "id_analisis": "AN-CB-1004-cc57d8",
+  "caso": {
+    "id_caso": "CB-1004",
+    "id_transaccion": "TXN-00042",
+    "fecha_reclamo": "2024-01-20",
+    "motivo": "Fraude con tarjeta robada",
+    "descripcion": "Me robaron la billetera el 4 de enero y al otro día aparece una reserva de Airbnb que no hice. Denuncié la tarjeta el mismo día.",
+    "canal_ingreso": "formulario",
+    "nivel_fidelidad": "Gold",
+    "documentacion": [
+      "comprobante",
+      "evidencia_cliente"
+    ]
+  },
+  "transaccion": {
+    "id": "TXN-00042",
+    "cliente": "CLI-•••36",
+    "comercio": "Airbnb",
+    "monto_usd": 2055.76,
+    "fecha": "2024-01-05",
+    "metodo_pago": "Crédito Visa",
+    "pais": "BRA",
+    "canal": "Web",
+    "dispositivo": "iPad",
+    "score_antifraude": 4,
+    "estado": "Contracargo iniciado",
+    "notas": "Alto riesgo detectado",
+    "comercio_internacional": 1
+  },
+  "triage": {
+    "categoria": "fraude",
+    "prioridad": "P1",
+    "ruta": "equipo_fraude",
+    "justificacion": "Fraude con tarjeta robada → fraude; P1 por score 4 < 30, cliente Gold."
+  },
+  "recomendacion": {
+    "resumen": "Fraude con tarjeta robada sobre TXN-00042 (Airbnb, USD 2,055.76). Recomendación: A favor del cliente. El control antifraude no bloqueó una transacción con score < 30: la pérdida es nuestra, se reintegra al cliente y no se debita al comercio.",
+    "categoria_motivo": "fraude",
+    "resolucion_sugerida": "A favor del cliente",
+    "confianza": 0.78,
+    "razonamiento": [
+      {
+        "paso": "Hechos de la transacción",
+        "conclusion": "Airbnb · USD 2,055.76 · Crédito Visa · canal Web (iPad) · score 4 · estado 'Contracargo iniciado'. Reclamo a 15 días de la operación.",
+        "evidencia": [
+          "TXN-00042"
+        ]
+      },
+      {
+        "paso": "Timeline de procesamiento",
+        "conclusion": "2 eventos: CHARGEBACK_UPDATED → PAYMENT_COMPLETED. Sin WARN/ERROR.",
+        "evidencia": [
+          "TXN-00042"
+        ]
+      },
+      {
+        "paso": "Políticas y reglas",
+        "conclusion": "Score antifraude 4 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.",
+        "evidencia": [
+          "POL-EXC-002",
+          "POL-FRD-001",
+          "POL-FRD-002",
+          "POL-FRD-004"
+        ]
+      },
+      {
+        "paso": "Precedentes",
+        "conclusion": "CB-0058 → A favor del comercio, CB-0054 → A favor del comercio, CB-0025 → A favor del cliente. Resoluciones divergentes para casos parecidos: se usan como contexto, no como regla.",
+        "evidencia": [
+          "CB-0058",
+          "CB-0054",
+          "CB-0025"
+        ]
+      },
+      {
+        "paso": "Historial cliente / comercio",
+        "conclusion": "Cliente con 1 CBs (0 en 6 meses). Airbnb: tasa CB 100% vs cartera 70%, win-rate del comercio 100%.",
+        "evidencia": [
+          "TXN-00042"
+        ]
+      },
+      {
+        "paso": "Conclusión",
+        "conclusion": "El control antifraude no bloqueó una transacción con score < 30: la pérdida es nuestra, se reintegra al cliente y no se debita al comercio.",
+        "evidencia": [
+          "POL-EXC-002",
+          "POL-FRD-001",
+          "POL-FRD-002"
+        ]
+      }
+    ],
+    "politicas_aplicadas": [
+      {
+        "id": "POL-EXC-002",
+        "como_aplica": "Cliente Gold: puede iniciar sin documentación inicial; SLA prioritario de 5 días hábiles."
+      },
+      {
+        "id": "POL-FRD-001",
+        "como_aplica": "Score antifraude 4 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio."
+      },
+      {
+        "id": "POL-FRD-004",
+        "como_aplica": "Verificar timestamp de la denuncia vs. la transacción: si es posterior a la denuncia y la tarjeta no se bloqueó en 15 min, es inelegible para reembolso al comercio."
+      }
+    ],
+    "casos_similares_usados": [
+      {
+        "id_caso": "CB-0058",
+        "relevancia": "score 0.83 · coincide en motivo, metodo_pago, canal, monto±30% · A favor del comercio"
+      },
+      {
+        "id_caso": "CB-0054",
+        "relevancia": "score 0.825 · coincide en motivo, comercio, score_band · A favor del comercio"
+      },
+      {
+        "id_caso": "CB-0025",
+        "relevancia": "score 0.742 · coincide en motivo, metodo_pago · A favor del cliente"
+      }
+    ],
+    "errores_operativos": [
+      {
+        "tipo": "score_bajo_no_bloqueado",
+        "descripcion": "Score antifraude 4 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.",
+        "evidencia": [
+          "TXN-00042"
+        ],
+        "responsable_sugerido": "Riesgo / Prevención de fraude"
+      },
+      {
+        "tipo": "logs_anteriores_a_txn",
+        "descripcion": "2 evento(s) de log con timestamp anterior a la fecha de la transacción: desfase de relojes o ingesta que pisa el timestamp original.",
+        "evidencia": [
+          "TXN-00042@2024-01-02 22:04:08"
+        ],
+        "responsable_sugerido": "Data Engineering"
+      }
+    ],
+    "oportunidades_mejora": [
+      {
+        "titulo": "Cerrar el bypass del score antifraude",
+        "descripcion": "Transacciones con score < 30 terminan procesadas. Bloqueo o cola de revisión obligatoria antes de liquidar.",
+        "impacto": "alto"
+      },
+      {
+        "titulo": "Corregir timestamps del pipeline de logs",
+        "descripcion": "Eventos fechados antes de su transacción rompen la reconstrucción de timeline y la auditoría.",
+        "impacto": "medio"
+      }
+    ],
+    "proximos_pasos": [
+      "Acreditar el monto al cliente",
+      "Cerrar el CB y notificar al comercio",
+      "Abrir ticket de mejora con los errores operativos detectados",
+      "SLA: primera respuesta en 48h hábiles, resolución en 5 días hábiles"
+    ],
+    "requiere_humano": false,
+    "motivo_derivacion": "",
+    "respuesta_cliente": "Hola, revisamos tu reclamo y vamos a reintegrarte el importe. Lo vas a ver acreditado en los próximos días hábiles. Operación de Airbnb por USD 2,055.76."
+  },
+  "hallazgos_reglas": [
+    {
+      "regla": "vip_sin_documentacion",
+      "tipo": "elegibilidad",
+      "severidad": "baja",
+      "detalle": "Cliente Gold: puede iniciar sin documentación inicial; SLA prioritario de 5 días hábiles.",
+      "efecto": "informativo",
+      "politica": "POL-EXC-002",
+      "evidencia": [
+        "CB-1004"
+      ]
+    },
+    {
+      "regla": "score_bajo_no_bloqueado",
+      "tipo": "error_operativo",
+      "severidad": "alta",
+      "detalle": "Score antifraude 4 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.",
+      "efecto": "informativo",
+      "politica": "POL-FRD-001",
+      "evidencia": [
+        "TXN-00042"
+      ]
+    },
+    {
+      "regla": "verificar_denuncia",
+      "tipo": "riesgo",
+      "severidad": "media",
+      "detalle": "Verificar timestamp de la denuncia vs. la transacción: si es posterior a la denuncia y la tarjeta no se bloqueó en 15 min, es inelegible para reembolso al comercio.",
+      "efecto": "informativo",
+      "politica": "POL-FRD-004",
+      "evidencia": [
+        "TXN-00042"
+      ]
+    },
+    {
+      "regla": "logs_anteriores_a_txn",
+      "tipo": "calidad_dato",
+      "severidad": "baja",
+      "detalle": "2 evento(s) de log con timestamp anterior a la fecha de la transacción: desfase de relojes o ingesta que pisa el timestamp original.",
+      "efecto": "informativo",
+      "politica": null,
+      "evidencia": [
+        "TXN-00042@2024-01-02 22:04:08"
+      ]
+    }
+  ],
+  "sla": {
+    "dias_habiles_resolucion": 5,
+    "primera_respuesta_horas": 48,
+    "escalar_si_supera_dias": 15,
+    "plazo_respuesta_comercio": 15,
+    "politicas": [
+      "POL-SLA-001",
+      "POL-SLA-002",
+      "POL-SLA-003",
+      "POL-EXC-002",
+      "POL-EXC-004"
+    ]
+  },
+  "verificacion": {
+    "citas_no_verificables": [],
+    "guardrails_aplicados": [],
+    "restricciones_duras": {},
+    "alertas_entrada": []
+  },
+  "juez": {
+    "groundedness": 5,
+    "cumplimiento_politicas": 5,
+    "completitud": 5,
+    "calidad_razonamiento": 4,
+    "accionabilidad": 5,
+    "problemas": [],
+    "veredicto": "aprobar",
+    "score": 4.8
+  },
+  "observabilidad": {
+    "trace_id": "cc57d8fde5d14f96",
+    "latencia_ms": 12,
+    "spans": 9,
+    "llamadas_llm": 0,
+    "tool_calls": 7,
+    "errores": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "costo_usd": 0
+  },
+  "tool_calls": [
+    {
+      "tool": "get_transaction",
+      "args": {
+        "id_transaccion": "TXN-00042"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_event_logs",
+      "args": {
+        "id_transaccion": "TXN-00042"
+      },
+      "ok": true
+    },
+    {
+      "tool": "run_policy_checks",
+      "args": {
+        "id_caso": "CB-1004"
+      },
+      "ok": true
+    },
+    {
+      "tool": "search_policies",
+      "args": {
+        "query": "Fraude con tarjeta robada Me robaron la billetera el 4 de enero y al otro día aparece una reserva de Airbnb que no hice. Denuncié la tarjeta el mismo día.",
+        "categoria": "TODAS"
+      },
+      "ok": true
+    },
+    {
+      "tool": "find_similar_cases",
+      "args": {
+        "id_transaccion": "TXN-00042",
+        "motivo": "Fraude con tarjeta robada",
+        "descripcion": "Me robaron la billetera el 4 de enero y al otro día aparece una reserva de Airbnb que no hice. Denuncié la tarjeta el mismo día."
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_customer_history",
+      "args": {
+        "id_transaccion": "TXN-00042",
+        "fecha_referencia": "2024-01-20"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_merchant_profile",
+      "args": {
+        "comercio": "Airbnb"
+      },
+      "ok": true
+    }
+  ],
+  "meta": {
+    "modo": "offline-heuristico",
+    "degradado": null,
+    "cache_hit": false,
+    "prompt_version": "v2",
+    "modelos": "determinístico"
+  }
+}

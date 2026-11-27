@@ -1,0 +1,262 @@
+{
+  "name": "CIRI 05 · Error handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2933e5b-231e-565e-8886-e23c9778745c",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $json.execution ?? {}, msg = e.error?.message ?? 'desconocido';\nconst tipo = /429|rate/i.test(msg) ? 'rate_limit' : /timeout|ETIMEDOUT|ECONNRESET/i.test(msg) ? 'timeout'\n  : /refusal/i.test(msg) ? 'refusal_llm' : /postgres|ECONNREFUSED|connection/i.test(msg) ? 'base_datos'\n  : /parse|JSON|schema/i.test(msg) ? 'salida_invalida' : 'otro';\nconst reintentable = ['rate_limit', 'timeout', 'base_datos'].includes(tipo);\nreturn [{ json: { workflow: $json.workflow?.name, nodo: e.lastNodeExecuted, mensaje: msg.slice(0, 500), tipo, reintentable,\n  execution_id: e.id, url: e.url, ts: new Date().toISOString() } }];"
+      },
+      "id": "c6b63d88-57f9-5c8c-b4b9-385f6d12f156",
+      "name": "Clasificar error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO trazas (trace_id, span_id, nombre, estado, error, started_at)\nVALUES ($1, $1 || '-err', 'error:' || $2, 'error', $3, now());",
+        "options": {
+          "queryReplacement": "={{ $json.execution_id }},={{ $json.nodo }},={{ $json.tipo + ': ' + $json.mensaje }}"
+        }
+      },
+      "id": "7b0645e0-7d0b-52f2-a09f-8abbc365eacf",
+      "name": "Registrar en trazas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        -80
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "r",
+              "leftValue": "={{ $json.reintentable }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "75ff7ef2-4497-52b8-bd61-71bb9f25642f",
+      "name": "¿Reintentable?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "seconds"
+      },
+      "id": "23cf69d8-7b0f-5231-a18f-fd99fbc4c092",
+      "name": "Esperar backoff",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        40
+      ],
+      "webhookId": "3b799fc4-5681-45ad-981e-89b093f562fd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $vars.N8N_API_URL }}/executions/{{ $('Clasificar error').item.json.execution_id }}/retry",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "n8nApi",
+        "options": {}
+      },
+      "id": "7f5c4ff8-9073-539d-8775-0487ab5dfd79",
+      "name": "Reintentar ejecución",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        40
+      ],
+      "credentials": {
+        "n8nApi": {
+          "id": "n8n-api",
+          "name": "n8n API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO dlq_casos (execution_id, workflow, nodo, tipo, mensaje, creado) VALUES ($1,$2,$3,$4,$5, now());",
+        "options": {
+          "queryReplacement": "={{ $json.execution_id }},={{ $json.workflow }},={{ $json.nodo }},={{ $json.tipo }},={{ $json.mensaje }}"
+        }
+      },
+      "id": "da0b4cfe-532d-54af-b604-efce87d95fdb",
+      "name": "DLQ (cola de casos fallidos)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        660,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#ciri-oncall"
+        },
+        "text": "=:fire: {{ $('Clasificar error').item.json.workflow }} falló en *{{ $('Clasificar error').item.json.nodo }}* ({{ $('Clasificar error').item.json.tipo }}): {{ $('Clasificar error').item.json.mensaje }}\n<{{ $('Clasificar error').item.json.url }}|ver ejecución>",
+        "otherOptions": {}
+      },
+      "id": "01ecd3b4-8721-540b-a5d1-5858b6319e23",
+      "name": "Slack on-call",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        200
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-ciri",
+          "name": "Slack CIRI"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Clasificar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar error": {
+      "main": [
+        [
+          {
+            "node": "Registrar en trazas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Reintentable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Reintentable?": {
+      "main": [
+        [
+          {
+            "node": "Esperar backoff",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DLQ (cola de casos fallidos)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar backoff": {
+      "main": [
+        [
+          {
+            "node": "Reintentar ejecución",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DLQ (cola de casos fallidos)": {
+      "main": [
+        [
+          {
+            "node": "Slack on-call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "tags": [
+    {
+      "name": "ciri"
+    },
+    {
+      "name": "errores"
+    },
+    {
+      "name": "observabilidad"
+    }
+  ],
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "id_analisis": "AN-CB-1009-e21b43",
+  "caso": {
+    "id_caso": "CB-1009",
+    "id_transaccion": "TXN-00003",
+    "fecha_reclamo": "2025-01-06",
+    "motivo": "Cargo post-cancelación",
+    "descripcion": "Cancelé el servicio el 20 de diciembre y el 25 me volvieron a cobrar. Tengo el mail de confirmación de baja.",
+    "canal_ingreso": "telefono",
+    "nivel_fidelidad": "Platinum",
+    "documentacion": [
+      "comprobante"
+    ]
+  },
+  "transaccion": {
+    "id": "TXN-00003",
+    "cliente": "CLI-•••36",
+    "comercio": "Netflix",
+    "monto_usd": 3438.31,
+    "fecha": "2024-12-25",
+    "metodo_pago": "Cuenta Virtual",
+    "pais": "URY",
+    "canal": "Web",
+    "dispositivo": "Firefox/Mac",
+    "score_antifraude": 75,
+    "estado": "En disputa",
+    "notas": null,
+    "comercio_internacional": 1
+  },
+  "triage": {
+    "categoria": "error_procesamiento",
+    "prioridad": "P1",
+    "ruta": "analista_senior",
+    "justificacion": "Cargo post-cancelación → error_procesamiento; P1 por monto > USD 3.000, cliente Platinum."
+  },
+  "recomendacion": {
+    "resumen": "Cargo post-cancelación sobre TXN-00003 (Netflix, USD 3,438.31). Recomendación: Escalar a supervisor. Sin restricciones duras; se sigue el precedente mayoritario (1/3 casos similares), aunque los precedentes no son consistentes entre sí. El precedente mayoritario quedó sin resolución, así que no sirve como guía.",
+    "categoria_motivo": "error_procesamiento",
+    "resolucion_sugerida": "Escalar a supervisor",
+    "confianza": 0.55,
+    "razonamiento": [
+      {
+        "paso": "Hechos de la transacción",
+        "conclusion": "Netflix · USD 3,438.31 · Cuenta Virtual · canal Web (Firefox/Mac) · score 75 · estado 'En disputa'. Reclamo a 12 días de la operación.",
+        "evidencia": [
+          "TXN-00003"
+        ]
+      },
+      {
+        "paso": "Timeline de procesamiento",
+        "conclusion": "Sin eventos de log para esta transacción (gap de trazabilidad).",
+        "evidencia": [
+          "TXN-00003"
+        ]
+      },
+      {
+        "paso": "Políticas y reglas",
+        "conclusion": "No se dispararon reglas de severidad alta.",
+        "evidencia": [
+          "POL-EXC-001",
+          "POL-EXC-002",
+          "POL-SLA-002"
+        ]
+      },
+      {
+        "paso": "Precedentes",
+        "conclusion": "CB-0046 → Caso cerrado sin resolución, CB-0037 → A favor del cliente, CB-0051 → Reembolso parcial. Resoluciones divergentes para casos parecidos: se usan como contexto, no como regla.",
+        "evidencia": [
+          "CB-0046",
+          "CB-0037",
+          "CB-0051"
+        ]
+      },
+      {
+        "paso": "Historial cliente / comercio",
+        "conclusion": "Cliente con 1 CBs (1 en 6 meses). Netflix: tasa CB 92% vs cartera 70%, win-rate del comercio 11%.",
+        "evidencia": [
+          "CB-0041"
+        ]
+      },
+      {
+        "paso": "Conclusión",
+        "conclusion": "Sin restricciones duras; se sigue el precedente mayoritario (1/3 casos similares), aunque los precedentes no son consistentes entre sí. El precedente mayoritario quedó sin resolución, así que no sirve como guía.",
+        "evidencia": [
+          "POL-EXC-001",
+          "POL-EXC-002",
+          "POL-SLA-002"
+        ]
+      }
+    ],
+    "politicas_aplicadas": [
+      {
+        "id": "POL-EXC-002",
+        "como_aplica": "Cliente Platinum: puede iniciar sin documentación inicial; SLA prioritario de 5 días hábiles."
+      }
+    ],
+    "casos_similares_usados": [
+      {
+        "id_caso": "CB-0046",
+        "relevancia": "score 0.95 · coincide en motivo, comercio, metodo_pago, score_band, monto±30% · Caso cerrado sin resolución"
+      },
+      {
+        "id_caso": "CB-0037",
+        "relevancia": "score 0.892 · coincide en motivo, comercio, metodo_pago, monto±30% · A favor del cliente"
+      },
+      {
+        "id_caso": "CB-0051",
+        "relevancia": "score 0.744 · coincide en motivo, score_band, monto±30% · Reembolso parcial"
+      }
+    ],
+    "errores_operativos": [],
+    "oportunidades_mejora": [],
+    "proximos_pasos": [
+      "Asignar a supervisor de área",
+      "Adjuntar este análisis al ticket",
+      "SLA: primera respuesta en 48h hábiles, resolución en 5 días hábiles"
+    ],
+    "requiere_humano": true,
+    "motivo_derivacion": "confianza 0.55 < 0.75; monto USD 3,438 > 3000; el propio agente pide escalar",
+    "respuesta_cliente": "Hola, tu reclamo necesita una revisión adicional de nuestro equipo especializado. Te vamos a contactar con novedades dentro del plazo informado. Operación de Netflix por USD 3,438.31."
+  },
+  "hallazgos_reglas": [
+    {
+      "regla": "vip_sin_documentacion",
+      "tipo": "elegibilidad",
+      "severidad": "baja",
+      "detalle": "Cliente Platinum: puede iniciar sin documentación inicial; SLA prioritario de 5 días hábiles.",
+      "efecto": "informativo",
+      "politica": "POL-EXC-002",
+      "evidencia": [
+        "CB-1009"
+      ]
+    }
+  ],
+  "sla": {
+    "dias_habiles_resolucion": 5,
+    "primera_respuesta_horas": 48,
+    "escalar_si_supera_dias": 15,
+    "plazo_respuesta_comercio": 15,
+    "politicas": [
+      "POL-SLA-001",
+      "POL-SLA-002",
+      "POL-SLA-003",
+      "POL-EXC-002",
+      "POL-EXC-004"
+    ]
+  },
+  "verificacion": {
+    "citas_no_verificables": [],
+    "guardrails_aplicados": [],
+    "restricciones_duras": {},
+    "alertas_entrada": []
+  },
+  "juez": {
+    "groundedness": 5,
+    "cumplimiento_politicas": 5,
+    "completitud": 5,
+    "calidad_razonamiento": 4,
+    "accionabilidad": 5,
+    "problemas": [],
+    "veredicto": "aprobar",
+    "score": 4.8
+  },
+  "observabilidad": {
+    "trace_id": "e21b43627e414faa",
+    "latencia_ms": 12,
+    "spans": 9,
+    "llamadas_llm": 0,
+    "tool_calls": 7,
+    "errores": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "costo_usd": 0
+  },
+  "tool_calls": [
+    {
+      "tool": "get_transaction",
+      "args": {
+        "id_transaccion": "TXN-00003"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_event_logs",
+      "args": {
+        "id_transaccion": "TXN-00003"
+      },
+      "ok": true
+    },
+    {
+      "tool": "run_policy_checks",
+      "args": {
+        "id_caso": "CB-1009"
+      },
+      "ok": true
+    },
+    {
+      "tool": "search_policies",
+      "args": {
+        "query": "Cargo post-cancelación Cancelé el servicio el 20 de diciembre y el 25 me volvieron a cobrar. Tengo el mail de confirmación de baja.",
+        "categoria": "TODAS"
+      },
+      "ok": true
+    },
+    {
+      "tool": "find_similar_cases",
+      "args": {
+        "id_transaccion": "TXN-00003",
+        "motivo": "Cargo post-cancelación",
+        "descripcion": "Cancelé el servicio el 20 de diciembre y el 25 me volvieron a cobrar. Tengo el mail de confirmación de baja."
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_customer_history",
+      "args": {
+        "id_transaccion": "TXN-00003",
+        "fecha_referencia": "2025-01-06"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_merchant_profile",
+      "args": {
+        "comercio": "Netflix"
+      },
+      "ok": true
+    }
+  ],
+  "meta": {
+    "modo": "offline-heuristico",
+    "degradado": null,
+    "cache_hit": false,
+    "prompt_version": "v2",
+    "modelos": "determinístico"
+  }
+}

@@ -1,0 +1,1081 @@
+{
+  "total_casos": 60,
+  "hallazgos": [
+    {
+      "id_caso": "CB-0001",
+      "id_transaccion": "TXN-00053",
+      "analista": "Laura Méndez",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 115 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0001",
+      "id_transaccion": "TXN-00053",
+      "analista": "Laura Méndez",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Fraude con tarjeta robada' con observación 'Error en sistema de pagos detectado — cargo doble por timeout.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0001",
+      "id_transaccion": "TXN-00053",
+      "analista": "Laura Méndez",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00053 tiene 3 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0002",
+      "id_transaccion": "TXN-00053",
+      "analista": "Andrés Vidal",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 265 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0002",
+      "id_transaccion": "TXN-00053",
+      "analista": "Andrés Vidal",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00053 tiene 3 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0003",
+      "id_transaccion": "TXN-00059",
+      "analista": "Carla Soto",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-001",
+      "detalle": "Abierto a 152 días de la transacción y no se rechazó ('Caso cerrado sin resolución').",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0003",
+      "id_transaccion": "TXN-00059",
+      "analista": "Carla Soto",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Cargo duplicado' con observación 'Comercio acreditó el envío con tracking confirmado.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0003",
+      "id_transaccion": "TXN-00059",
+      "analista": "Carla Soto",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00059 tiene 4 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0004",
+      "id_transaccion": "TXN-00066",
+      "analista": "Andrés Vidal",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 118 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0004",
+      "id_transaccion": "TXN-00066",
+      "analista": "Andrés Vidal",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'No reconoce la compra' con observación 'Cliente presentó evidencia válida de no entrega.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0004",
+      "id_transaccion": "TXN-00066",
+      "analista": "Andrés Vidal",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "30 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0005",
+      "id_transaccion": "TXN-00067",
+      "analista": "Martín Cruz",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 316 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0005",
+      "id_transaccion": "TXN-00067",
+      "analista": "Martín Cruz",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-003",
+      "detalle": "Comercio sin respuesta en SLA pero se resolvió 'En escalación'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0005",
+      "id_transaccion": "TXN-00067",
+      "analista": "Martín Cruz",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "32 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0006",
+      "id_transaccion": "TXN-00027",
+      "analista": "Carla Soto",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 26 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0006",
+      "id_transaccion": "TXN-00027",
+      "analista": "Carla Soto",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-003",
+      "detalle": "Comercio sin respuesta en SLA pero se resolvió 'En escalación'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0007",
+      "id_transaccion": "TXN-00016",
+      "analista": "Martín Cruz",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'No reconoce la compra' con observación 'Error en sistema de pagos detectado — cargo doble por timeout.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0008",
+      "id_transaccion": "TXN-00071",
+      "analista": "Laura Méndez",
+      "tipo": "violacion_politica",
+      "politica": "POL-EXC-003",
+      "detalle": "CB sobre cripto escalado: debió rechazarse de entrada.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0008",
+      "id_transaccion": "TXN-00071",
+      "analista": "Laura Méndez",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "Cliente desistió pero la resolución es 'En escalación'.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0008",
+      "id_transaccion": "TXN-00071",
+      "analista": "Laura Méndez",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "29 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0010",
+      "id_transaccion": "TXN-00091",
+      "analista": "Andrés Vidal",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 89 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0010",
+      "id_transaccion": "TXN-00091",
+      "analista": "Andrés Vidal",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-003",
+      "detalle": "Comercio sin respuesta en SLA pero se resolvió 'Reembolso parcial'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0011",
+      "id_transaccion": "TXN-00059",
+      "analista": "Diego Ruiz",
+      "tipo": "contradiccion_logs",
+      "politica": "POL-CB-003",
+      "detalle": "Los logs registran MERCHANT_NO_RESPONSE y el caso se resolvió a favor del comercio.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0011",
+      "id_transaccion": "TXN-00059",
+      "analista": "Diego Ruiz",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "Observación indica reembolso 50% y la resolución es 'A favor del comercio'.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0011",
+      "id_transaccion": "TXN-00059",
+      "analista": "Diego Ruiz",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00059 tiene 4 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0012",
+      "id_transaccion": "TXN-00096",
+      "analista": "Andrés Vidal",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-001",
+      "detalle": "Abierto a 187 días de la transacción y no se rechazó ('A favor del cliente').",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0012",
+      "id_transaccion": "TXN-00096",
+      "analista": "Andrés Vidal",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Producto no recibido' con observación 'Tarjeta clonada — se derivó a área de fraude.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0012",
+      "id_transaccion": "TXN-00096",
+      "analista": "Andrés Vidal",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00096 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0013",
+      "id_transaccion": "TXN-00035",
+      "analista": "Carla Soto",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-001",
+      "detalle": "Abierto a 229 días de la transacción y no se rechazó ('Caso cerrado sin resolución').",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0013",
+      "id_transaccion": "TXN-00035",
+      "analista": "Carla Soto",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "Observación indica reembolso 50% y la resolución es 'Caso cerrado sin resolución'.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0014",
+      "id_transaccion": "TXN-00085",
+      "analista": "Fernanda López",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-003",
+      "detalle": "Comercio sin respuesta en SLA pero se resolvió 'A favor del comercio'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0015",
+      "id_transaccion": "TXN-00043",
+      "analista": "Andrés Vidal",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "27 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0016",
+      "id_transaccion": "TXN-00090",
+      "analista": "Diego Ruiz",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 329 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0016",
+      "id_transaccion": "TXN-00090",
+      "analista": "Diego Ruiz",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "29 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0017",
+      "id_transaccion": "TXN-00041",
+      "analista": "Martín Cruz",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00041 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0018",
+      "id_transaccion": "TXN-00064",
+      "analista": "Fernanda López",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 161 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0018",
+      "id_transaccion": "TXN-00064",
+      "analista": "Fernanda López",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00064 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0019",
+      "id_transaccion": "TXN-00057",
+      "analista": "Laura Méndez",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 2 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0019",
+      "id_transaccion": "TXN-00057",
+      "analista": "Laura Méndez",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "32 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0020",
+      "id_transaccion": "TXN-00053",
+      "analista": "Carla Soto",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 80 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0020",
+      "id_transaccion": "TXN-00053",
+      "analista": "Carla Soto",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Producto no recibido' con observación 'Tarjeta clonada — se derivó a área de fraude.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0020",
+      "id_transaccion": "TXN-00053",
+      "analista": "Carla Soto",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00053 tiene 3 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0022",
+      "id_transaccion": "TXN-00041",
+      "analista": "Fernanda López",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Cargo post-cancelación' con observación 'Comercio acreditó el envío con tracking confirmado.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0022",
+      "id_transaccion": "TXN-00041",
+      "analista": "Fernanda López",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00041 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0023",
+      "id_transaccion": "TXN-00081",
+      "analista": "Laura Méndez",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 255 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0024",
+      "id_transaccion": "TXN-00098",
+      "analista": "Martín Cruz",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 6 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0024",
+      "id_transaccion": "TXN-00098",
+      "analista": "Martín Cruz",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "La observación dice que se rechaza el CB pero la resolución es 'Reembolso parcial'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0024",
+      "id_transaccion": "TXN-00098",
+      "analista": "Martín Cruz",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00098 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0025",
+      "id_transaccion": "TXN-00006",
+      "analista": "Carla Soto",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00006 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0026",
+      "id_transaccion": "TXN-00019",
+      "analista": "Fernanda López",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 198 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0026",
+      "id_transaccion": "TXN-00019",
+      "analista": "Fernanda López",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "29 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0027",
+      "id_transaccion": "TXN-00022",
+      "analista": "Andrés Vidal",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "Observación indica reembolso 50% y la resolución es 'A favor del cliente'.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0028",
+      "id_transaccion": "TXN-00064",
+      "analista": "Andrés Vidal",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 82 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0028",
+      "id_transaccion": "TXN-00064",
+      "analista": "Andrés Vidal",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00064 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0029",
+      "id_transaccion": "TXN-00059",
+      "analista": "Andrés Vidal",
+      "tipo": "violacion_politica",
+      "politica": "POL-EXC-003",
+      "detalle": "CB sobre pago en cripto resuelto 'A favor del cliente'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0029",
+      "id_transaccion": "TXN-00059",
+      "analista": "Andrés Vidal",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-001",
+      "detalle": "Abierto a 225 días de la transacción y no se rechazó ('A favor del cliente').",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0029",
+      "id_transaccion": "TXN-00059",
+      "analista": "Andrés Vidal",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "La observación dice que se rechaza el CB pero la resolución es 'A favor del cliente'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0029",
+      "id_transaccion": "TXN-00059",
+      "analista": "Andrés Vidal",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00059 tiene 4 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0030",
+      "id_transaccion": "TXN-00021",
+      "analista": "Fernanda López",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 136 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0030",
+      "id_transaccion": "TXN-00021",
+      "analista": "Fernanda López",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "La observación dice que se rechaza el CB pero la resolución es 'Reembolso parcial'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0031",
+      "id_transaccion": "TXN-00089",
+      "analista": "Carla Soto",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-001",
+      "detalle": "Abierto a 170 días de la transacción y no se rechazó ('Reembolso parcial').",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0031",
+      "id_transaccion": "TXN-00089",
+      "analista": "Carla Soto",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "Cliente desistió pero la resolución es 'Reembolso parcial'.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0032",
+      "id_transaccion": "TXN-00062",
+      "analista": "Fernanda López",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 32 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0032",
+      "id_transaccion": "TXN-00062",
+      "analista": "Fernanda López",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Cargo duplicado' con observación 'Tarjeta clonada — se derivó a área de fraude.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0033",
+      "id_transaccion": "TXN-00038",
+      "analista": "Martín Cruz",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 194 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0033",
+      "id_transaccion": "TXN-00038",
+      "analista": "Martín Cruz",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-002",
+      "detalle": "Documentación incompleta y aun así 'A favor del cliente'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0034",
+      "id_transaccion": "TXN-00002",
+      "analista": "Fernanda López",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-001",
+      "detalle": "Abierto a 239 días de la transacción y no se rechazó ('A favor del cliente').",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0034",
+      "id_transaccion": "TXN-00002",
+      "analista": "Fernanda López",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "22 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0034",
+      "id_transaccion": "TXN-00002",
+      "analista": "Fernanda López",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00002 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0035",
+      "id_transaccion": "TXN-00037",
+      "analista": "Diego Ruiz",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "26 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0037",
+      "id_transaccion": "TXN-00040",
+      "analista": "Carla Soto",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 68 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0038",
+      "id_transaccion": "TXN-00012",
+      "analista": "Andrés Vidal",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 185 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0039",
+      "id_transaccion": "TXN-00017",
+      "analista": "Fernanda López",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 236 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0040",
+      "id_transaccion": "TXN-00033",
+      "analista": "Carla Soto",
+      "tipo": "violacion_politica",
+      "politica": "POL-CB-001",
+      "detalle": "Abierto a 144 días de la transacción y no se rechazó ('Caso cerrado sin resolución').",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0040",
+      "id_transaccion": "TXN-00033",
+      "analista": "Carla Soto",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Cargo post-cancelación' con observación 'Comercio acreditó el envío con tracking confirmado.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0041",
+      "id_transaccion": "TXN-00010",
+      "analista": "Martín Cruz",
+      "tipo": "contradiccion_logs",
+      "politica": "POL-CB-003",
+      "detalle": "Los logs registran MERCHANT_NO_RESPONSE y el caso se resolvió a favor del comercio.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0042",
+      "id_transaccion": "TXN-00072",
+      "analista": "Andrés Vidal",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 107 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0042",
+      "id_transaccion": "TXN-00072",
+      "analista": "Andrés Vidal",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Fraude con tarjeta robada' con observación 'Cliente presentó evidencia válida de no entrega.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0043",
+      "id_transaccion": "TXN-00069",
+      "analista": "Martín Cruz",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 60 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0043",
+      "id_transaccion": "TXN-00069",
+      "analista": "Martín Cruz",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00069 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0045",
+      "id_transaccion": "TXN-00004",
+      "analista": "Fernanda López",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 325 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0045",
+      "id_transaccion": "TXN-00004",
+      "analista": "Fernanda López",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "Cliente desistió pero la resolución es 'En escalación'.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0045",
+      "id_transaccion": "TXN-00004",
+      "analista": "Fernanda López",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "25 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0046",
+      "id_transaccion": "TXN-00082",
+      "analista": "Andrés Vidal",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 179 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0046",
+      "id_transaccion": "TXN-00082",
+      "analista": "Andrés Vidal",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Cargo post-cancelación' con observación 'Comercio acreditó el envío con tracking confirmado.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0047",
+      "id_transaccion": "TXN-00006",
+      "analista": "Laura Méndez",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 73 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0047",
+      "id_transaccion": "TXN-00006",
+      "analista": "Laura Méndez",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'No reconoce la compra' con observación 'Comercio acreditó el envío con tracking confirmado.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0047",
+      "id_transaccion": "TXN-00006",
+      "analista": "Laura Méndez",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00006 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0048",
+      "id_transaccion": "TXN-00069",
+      "analista": "Carla Soto",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00069 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0049",
+      "id_transaccion": "TXN-00054",
+      "analista": "Andrés Vidal",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 157 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0049",
+      "id_transaccion": "TXN-00054",
+      "analista": "Andrés Vidal",
+      "tipo": "sla",
+      "politica": "POL-SLA-002",
+      "detalle": "21 días hábiles de resolución (objetivo máx. 20). Compensación USD 15.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0051",
+      "id_transaccion": "TXN-00028",
+      "analista": "Carla Soto",
+      "tipo": "violacion_politica",
+      "politica": "POL-EXC-003",
+      "detalle": "CB sobre pago en cripto resuelto 'Reembolso parcial'.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0051",
+      "id_transaccion": "TXN-00028",
+      "analista": "Carla Soto",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 38 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0051",
+      "id_transaccion": "TXN-00028",
+      "analista": "Carla Soto",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Cargo post-cancelación' con observación 'Comercio acreditó el envío con tracking confirmado.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0052",
+      "id_transaccion": "TXN-00070",
+      "analista": "Carla Soto",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 153 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0052",
+      "id_transaccion": "TXN-00070",
+      "analista": "Carla Soto",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "Cliente desistió pero la resolución es 'A favor del cliente'.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0052",
+      "id_transaccion": "TXN-00070",
+      "analista": "Carla Soto",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00070 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0053",
+      "id_transaccion": "TXN-00059",
+      "analista": "Martín Cruz",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 44 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0053",
+      "id_transaccion": "TXN-00059",
+      "analista": "Martín Cruz",
+      "tipo": "contradiccion_logs",
+      "politica": "POL-CB-003",
+      "detalle": "Los logs registran MERCHANT_NO_RESPONSE y el caso se resolvió a favor del comercio.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0053",
+      "id_transaccion": "TXN-00059",
+      "analista": "Martín Cruz",
+      "tipo": "contradiccion_interna",
+      "politica": null,
+      "detalle": "Observación indica reembolso 50% y la resolución es 'A favor del comercio'.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0053",
+      "id_transaccion": "TXN-00059",
+      "analista": "Martín Cruz",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00059 tiene 4 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0054",
+      "id_transaccion": "TXN-00007",
+      "analista": "Fernanda López",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 303 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0054",
+      "id_transaccion": "TXN-00007",
+      "analista": "Fernanda López",
+      "tipo": "contradiccion_logs",
+      "politica": "POL-CB-003",
+      "detalle": "Los logs registran MERCHANT_NO_RESPONSE y el caso se resolvió a favor del comercio.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0055",
+      "id_transaccion": "TXN-00098",
+      "analista": "Diego Ruiz",
+      "tipo": "contradiccion_logs",
+      "politica": "POL-CB-003",
+      "detalle": "Los logs registran MERCHANT_NO_RESPONSE y el caso se resolvió a favor del comercio.",
+      "severidad": "alta"
+    },
+    {
+      "id_caso": "CB-0055",
+      "id_transaccion": "TXN-00098",
+      "analista": "Diego Ruiz",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00098 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0056",
+      "id_transaccion": "TXN-00100",
+      "analista": "Carla Soto",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 76 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0056",
+      "id_transaccion": "TXN-00100",
+      "analista": "Carla Soto",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Producto no recibido' con observación 'Error en sistema de pagos detectado — cargo doble por timeout.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0057",
+      "id_transaccion": "TXN-00070",
+      "analista": "Martín Cruz",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 148 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0057",
+      "id_transaccion": "TXN-00070",
+      "analista": "Martín Cruz",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Monto incorrecto' con observación 'Cliente presentó evidencia válida de no entrega.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0057",
+      "id_transaccion": "TXN-00070",
+      "analista": "Martín Cruz",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00070 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0058",
+      "id_transaccion": "TXN-00002",
+      "analista": "Carla Soto",
+      "tipo": "observacion_incoherente",
+      "politica": null,
+      "detalle": "Motivo 'Fraude con tarjeta robada' con observación 'Cliente presentó evidencia válida de no entrega.'.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0058",
+      "id_transaccion": "TXN-00002",
+      "analista": "Carla Soto",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00002 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    },
+    {
+      "id_caso": "CB-0060",
+      "id_transaccion": "TXN-00096",
+      "analista": "Carla Soto",
+      "tipo": "calidad_dato",
+      "politica": null,
+      "detalle": "Caso abierto 17 días ANTES de la transacción.",
+      "severidad": "media"
+    },
+    {
+      "id_caso": "CB-0060",
+      "id_transaccion": "TXN-00096",
+      "analista": "Carla Soto",
+      "tipo": "duplicado",
+      "politica": null,
+      "detalle": "TXN-00096 tiene 2 casos abiertos.",
+      "severidad": "baja"
+    }
+  ],
+  "por_tipo": {
+    "calidad_dato": 33,
+    "observacion_incoherente": 16,
+    "duplicado": 23,
+    "violacion_politica": 15,
+    "sla": 11,
+    "contradiccion_interna": 11,
+    "contradiccion_logs": 5
+  },
+  "por_politica": {
+    "POL-CB-001": 7,
+    "POL-SLA-002": 11,
+    "POL-CB-003": 9,
+    "POL-EXC-003": 3,
+    "POL-CB-002": 1
+  },
+  "casos_con_contradiccion": 24,
+  "pct_casos_con_contradiccion": 40.0,
+  "analistas": {
+    "Laura Méndez": {
+      "contradicciones": 2,
+      "casos": 7,
+      "casos_afectados": 1
+    },
+    "Andrés Vidal": {
+      "contradicciones": 6,
+      "casos": 13,
+      "casos_afectados": 4
+    },
+    "Carla Soto": {
+      "contradicciones": 9,
+      "casos": 14,
+      "casos_afectados": 7
+    },
+    "Martín Cruz": {
+      "contradicciones": 6,
+      "casos": 12,
+      "casos_afectados": 5
+    },
+    "Diego Ruiz": {
+      "contradicciones": 3,
+      "casos": 4,
+      "casos_afectados": 2
+    },
+    "Fernanda López": {
+      "contradicciones": 5,
+      "casos": 10,
+      "casos_afectados": 5
+    }
+  }
+}

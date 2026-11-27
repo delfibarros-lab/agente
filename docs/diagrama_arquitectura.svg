@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,Roboto,sans-serif" role="img" aria-label="Arquitectura del agente de contracargos">
+  <style>
+    .bg{fill:#fcfcfb}.box{fill:#ffffff;stroke:#d6d4ce;stroke-width:1.2}.zone{fill:#f3f2ee;stroke:none}
+    .ag{fill:#eaf2fc;stroke:#2a78d6;stroke-width:1.4}.ctl{fill:#fdf6e3;stroke:#c99400;stroke-width:1.2}.hum{fill:#e9f6e9;stroke:#0ca30c;stroke-width:1.2}
+    .t{fill:#0b0b0b;font-size:13px;font-weight:600}.s{fill:#52514e;font-size:11px}.z{fill:#7a7873;font-size:11px;font-weight:700;letter-spacing:.08em}
+    .ln{stroke:#8d8b84;stroke-width:1.4;fill:none}.lp{stroke:#2a78d6;stroke-width:1.4;fill:none;stroke-dasharray:5 4}.lg{stroke:#0ca30c;stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+    .ah{fill:#8d8b84}.ahb{fill:#2a78d6}.ahg{fill:#0ca30c}
+    @media (prefers-color-scheme:dark){.bg{fill:#1a1a19}.box{fill:#232321;stroke:#3d3d39}.zone{fill:#1f1f1d}.ag{fill:#16283f;stroke:#3987e5}.ctl{fill:#33290f;stroke:#c98500}.hum{fill:#15301a;stroke:#0ca30c}
+      .t{fill:#f0efec}.s{fill:#c3c2b7}.z{fill:#8d8b84}}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ah"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahb"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ahg"/></marker>
+  </defs>
+  <rect class="bg" width="1200" height="760" rx="12"/>
+
+  <!-- zonas -->
+  <rect class="zone" x="16" y="40" width="190" height="470" rx="10"/><text class="z" x="30" y="62">1 · INGESTA</text>
+  <rect class="zone" x="222" y="40" width="560" height="470" rx="10"/><text class="z" x="236" y="62">2-3 · ORQUESTACIÓN MULTI-AGENTE (n8n)</text>
+  <rect class="zone" x="798" y="40" width="386" height="470" rx="10"/><text class="z" x="812" y="62">CONOCIMIENTO · RAG + BASE DE DATOS</text>
+  <rect class="zone" x="16" y="526" width="1168" height="218" rx="10"/><text class="z" x="30" y="548">4-7 · AUTOMATIZACIÓN · FALLAS · AUTO-MEJORA · OBSERVABILIDAD</text>
+
+  <!-- ingesta -->
+  <rect class="box" x="30" y="80" width="162" height="50" rx="8"/><text class="t" x="44" y="101">Webhook / API</text><text class="s" x="44" y="118">POST /ciri/contracargo</text>
+  <rect class="box" x="30" y="142" width="162" height="50" rx="8"/><text class="t" x="44" y="163">Formulario n8n</text><text class="s" x="44" y="180">alta manual del analista</text>
+  <rect class="box" x="30" y="204" width="162" height="50" rx="8"/><text class="t" x="44" y="225">Archivo / batch</text><text class="s" x="44" y="242">xlsx · csv · políticas .md</text>
+  <rect class="ctl" x="30" y="300" width="162" height="96" rx="8"/><text class="t" x="44" y="322">Validación +</text><text class="t" x="44" y="338">guardrail de entrada</text>
+  <text class="s" x="44" y="358">esquema · catálogo motivos</text><text class="s" x="44" y="373">TXN existe · prompt injection</text><text class="s" x="44" y="388">enmascarado de PII</text>
+  <path class="ln" d="M111 254 V298" marker-end="url(#a)"/>
+  <path class="ln" d="M192 105 H200 V280 H111" /><path class="ln" d="M192 167 H200"/>
+
+  <!-- agentes -->
+  <rect class="box" x="238" y="80" width="160" height="56" rx="8"/><text class="t" x="252" y="102">Caché semántico</text><text class="s" x="252" y="119">firma + coseno ≥ 0.92</text>
+  <rect class="ag" x="238" y="160" width="160" height="70" rx="8"/><text class="t" x="252" y="183">Agente Triage</text><text class="s" x="252" y="200">Claude Haiku 5.5</text><text class="s" x="252" y="215">categoría · prioridad · ruta</text>
+  <rect class="ag" x="420" y="120" width="200" height="150" rx="8"/><text class="t" x="434" y="144">Agente Investigador</text><text class="s" x="434" y="161">Claude Opus 5.5 · tool calling</text>
+  <text class="s" x="434" y="184">• get_transaction / get_event_logs</text><text class="s" x="434" y="200">• run_policy_checks</text><text class="s" x="434" y="216">• search_policies (RAG)</text>
+  <text class="s" x="434" y="232">• find_similar_cases (RAG+SQL)</text><text class="s" x="434" y="248">• cliente / comercio · memoria</text>
+  <rect class="ctl" x="420" y="292" width="200" height="66" rx="8"/><text class="t" x="434" y="314">Verificación + guardrails</text><text class="s" x="434" y="331">citas vs. evidencia (alucinación)</text><text class="s" x="434" y="346">restricciones duras · PII</text>
+  <rect class="ag" x="420" y="380" width="200" height="56" rx="8"/><text class="t" x="434" y="402">Agente Juez</text><text class="s" x="434" y="419">Claude Sonnet 5.5 · 5 dimensiones</text>
+  <rect class="hum" x="238" y="300" width="160" height="136" rx="8"/><text class="t" x="252" y="322">Router HITL</text>
+  <text class="s" x="252" y="342">confianza &lt; 0.75</text><text class="s" x="252" y="357">monto &gt; USD 3.000</text><text class="s" x="252" y="372">juez &lt; 3.5 · alucinación</text><text class="s" x="252" y="387">escalado · modo degradado</text>
+  <text class="s" x="252" y="410">→ auto-sugerencia</text><text class="s" x="252" y="425">→ cola analista (Slack)</text>
+  <rect class="box" x="640" y="120" width="128" height="110" rx="8"/><text class="t" x="652" y="142">Fallback</text><text class="s" x="652" y="160">refusal → modelo</text><text class="s" x="652" y="175">server-side</text><text class="s" x="652" y="196">API caída → modo</text><text class="s" x="652" y="211">offline + humano</text>
+  <rect class="box" x="640" y="300" width="128" height="136" rx="8"/><text class="t" x="652" y="322">Salidas</text><text class="s" x="652" y="342">JSON estructurado</text><text class="s" x="652" y="358">HTML del caso</text><text class="s" x="652" y="374">respuesta webhook</text><text class="s" x="652" y="390">analisis_agente</text><text class="s" x="652" y="406">borrador al cliente</text>
+
+  <path class="ln" d="M192 348 H214 V108 H236" marker-end="url(#a)"/>
+  <path class="ln" d="M318 136 V158" marker-end="url(#a)"/>
+  <path class="ln" d="M398 195 H418" marker-end="url(#a)"/>
+  <path class="ln" d="M520 270 V290" marker-end="url(#a)"/>
+  <path class="ln" d="M520 358 V378" marker-end="url(#a)"/>
+  <path class="ln" d="M420 408 H400" marker-end="url(#a)"/>
+  <path class="ln" d="M398 368 H408 V368" />
+  <path class="ln" d="M620 195 H638" marker-end="url(#a)"/>
+  <path class="ln" d="M398 330 H410 V460 H704 V438" marker-end="url(#a)"/>
+
+  <!-- conocimiento -->
+  <rect class="box" x="812" y="80" width="358" height="104" rx="8"/><text class="t" x="826" y="102">PostgreSQL (fuente de verdad estructurada)</text>
+  <text class="s" x="826" y="122">transacciones · casos_historicos · politicas · logs_eventos</text><text class="s" x="826" y="140">analisis_agente · feedback_analista · prompt_versions · trazas</text>
+  <text class="s" x="826" y="158">→ Postgres Tool con queries parametrizadas ($fromAI)</text><text class="s" x="826" y="174">→ métricas SQL (sql/02_metricas.sql)</text>
+  <rect class="box" x="812" y="196" width="358" height="128" rx="8"/><text class="t" x="826" y="218">RAG híbrido · pgvector</text>
+  <text class="s" x="826" y="238">chunks por unidad semántica: 1 política · 1 caso · 1 timeline TXN</text><text class="s" x="826" y="254">embeddings Cohere multilingual-v3 (1024d) · HNSW coseno</text>
+  <text class="s" x="826" y="270">+ BM25 / trigramas → Reciprocal Rank Fusion</text><text class="s" x="826" y="286">pre-filtro por fuente/metadata · ref_id citable</text><text class="s" x="826" y="302">casos similares = semántica + atributos SQL</text>
+  <rect class="ctl" x="812" y="336" width="358" height="76" rx="8"/><text class="t" x="826" y="358">Motor de reglas (políticas como código)</text>
+  <text class="s" x="826" y="376">17 políticas → elegibilidad · errores operativos · fallas</text><text class="s" x="826" y="392">técnicas · calidad de dato · SLA · restricciones duras</text>
+  <rect class="box" x="812" y="424" width="358" height="72" rx="8"/><text class="t" x="826" y="446">Fuentes</text><text class="s" x="826" y="464">Excel del dataset · políticas .md (Confluence/Drive)</text><text class="s" x="826" y="480">eventos del gateway · feedback de analistas</text>
+  <path class="lp" d="M620 230 H790 V132 H810" marker-end="url(#ab)"/>
+  <path class="lp" d="M790 260 H810" marker-end="url(#ab)"/>
+  <path class="lp" d="M790 374 H810" marker-end="url(#ab)"/><path class="lp" d="M790 230 V374"/>
+
+  <!-- franja inferior -->
+  <rect class="box" x="30" y="562" width="270" height="168" rx="8"/><text class="t" x="44" y="584">Automatización (n8n 04)</text>
+  <text class="s" x="44" y="604">• clasificación y derivación por ruta</text><text class="s" x="44" y="620">• reporte diario de métricas (cron 8:00)</text><text class="s" x="44" y="636">• alertas Slack: comercio &gt; umbral CB,</text><text class="s" x="58" y="652">SLA por vencer, picos de WEBHOOK_FAILED</text><text class="s" x="44" y="668">• error workflow (n8n 05): reintento,</text><text class="s" x="58" y="684">DLQ y aviso a on-call</text>
+  <rect class="box" x="316" y="562" width="270" height="168" rx="8"/><text class="t" x="330" y="584">Identificación de fallas</text>
+  <text class="s" x="330" y="604">• controles que no actuaron (score, IVR)</text><text class="s" x="330" y="620">• cadenas de falla en logs → causa raíz</text><text class="s" x="330" y="636">• comercios problemáticos (POL-CB-004)</text><text class="s" x="330" y="652">• auditoría de casos históricos vs.</text><text class="s" x="344" y="668">política (inconsistencia analistas)</text><text class="s" x="330" y="684">• calidad de datos</text>
+  <rect class="hum" x="602" y="562" width="282" height="168" rx="8"/><text class="t" x="616" y="584">Auto-mejora (n8n 03)</text>
+  <text class="s" x="616" y="604">• feedback HITL: aceptada/modificada/rechazada</text><text class="s" x="616" y="620">• correcciones → chunk "feedback" en el RAG</text><text class="s" x="616" y="636">• golden set + juez → gate de prompts</text><text class="s" x="616" y="652">• prompts versionados (v1 → v2), A/B por versión</text><text class="s" x="616" y="668">• alucinaciones y etiquetas de error</text><text class="s" x="630" y="684">priorizan la próxima iteración</text>
+  <rect class="box" x="900" y="562" width="270" height="168" rx="8"/><text class="t" x="914" y="584">Observabilidad</text>
+  <text class="s" x="914" y="604">• 1 caso = 1 trace; tool/LLM = span</text><text class="s" x="914" y="620">• tokens, costo USD, latencia, errores</text><text class="s" x="914" y="636">• calidad: juez, confianza, alucinaciones</text><text class="s" x="914" y="652">• compatible Langfuse / OpenTelemetry</text><text class="s" x="914" y="668">• tabla trazas + JSONL + dashboard HTML</text>
+  <path class="lg" d="M318 436 V500 H743 V560" marker-end="url(#ag)"/>
+</svg>

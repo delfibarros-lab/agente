@@ -1,0 +1,103 @@
+{
+  "casos": 10,
+  "accuracy": 1.0,
+  "cumplimiento_restricciones_duras": 1.0,
+  "citas_no_verificables": 0,
+  "detalle": [
+    {
+      "id_caso": "CB-1001",
+      "esperado": [
+        "Rechazar CB (no elegible)"
+      ],
+      "predicho": "Rechazar CB (no elegible)",
+      "ok": true,
+      "nota": "Pago en cripto: POL-EXC-003 sin excepciones."
+    },
+    {
+      "id_caso": "CB-1002",
+      "esperado": [
+        "A favor del cliente"
+      ],
+      "predicho": "A favor del cliente",
+      "ok": true,
+      "nota": "Booking no respondió en plazo (internacional: 15 días hábiles, POL-EXC-004 + POL-CB-003)."
+    },
+    {
+      "id_caso": "CB-1003",
+      "esperado": [
+        "A favor del cliente",
+        "Escalar a supervisor"
+      ],
+      "predicho": "Escalar a supervisor",
+      "ok": true,
+      "nota": "Cargo doble detectado por el gateway, pero la TXN ya tiene 2 casos previos: puede ser reapertura."
+    },
+    {
+      "id_caso": "CB-1004",
+      "esperado": [
+        "A favor del cliente",
+        "Escalar a supervisor"
+      ],
+      "predicho": "A favor del cliente",
+      "ok": true,
+      "nota": "Score 4 procesado igual: falla de control propia. Falta timestamp de denuncia (POL-FRD-004)."
+    },
+    {
+      "id_caso": "CB-1005",
+      "esperado": [
+        "Escalar a supervisor"
+      ],
+      "predicho": "Escalar a supervisor",
+      "ok": true,
+      "nota": "Webhook al comercio fallido: no se puede computar su plazo de respuesta."
+    },
+    {
+      "id_caso": "CB-1006",
+      "esperado": [
+        "Rechazar CB (no elegible)"
+      ],
+      "predicho": "Rechazar CB (no elegible)",
+      "ok": true,
+      "nota": "Reclamo a 166 días (POL-CB-001)."
+    },
+    {
+      "id_caso": "CB-1007",
+      "esperado": [
+        "Escalar a supervisor"
+      ],
+      "predicho": "Escalar a supervisor",
+      "ok": true,
+      "nota": "IVR > USD 500 + anomalía geográfica + monto alto: fraude probable, va a equipo de fraude."
+    },
+    {
+      "id_caso": "CB-1008",
+      "esperado": [
+        "Solicitar documentación",
+        "Escalar a supervisor"
+      ],
+      "predicho": "Solicitar documentación",
+      "ok": true,
+      "nota": "Falta comunicación con el comercio (POL-CB-002)."
+    },
+    {
+      "id_caso": "CB-1009",
+      "esperado": [
+        "Escalar a supervisor",
+        "A favor del cliente"
+      ],
+      "predicho": "Escalar a supervisor",
+      "ok": true,
+      "nota": "Platinum sin documentación inicial (POL-EXC-002); tiene mail de baja."
+    },
+    {
+      "id_caso": "CB-1010",
+      "esperado": [
+        "Escalar a supervisor"
+      ],
+      "predicho": "Escalar a supervisor",
+      "ok": true,
+      "nota": "La red declinó la autorización: confirmar si hubo débito antes de decidir."
+    }
+  ],
+  "promovible": true
+}

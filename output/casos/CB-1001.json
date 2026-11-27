@@ -1,0 +1,321 @@
+{
+  "id_analisis": "AN-CB-1001-436497",
+  "caso": {
+    "id_caso": "CB-1001",
+    "id_transaccion": "TXN-00005",
+    "fecha_reclamo": "2024-07-20",
+    "motivo": "No reconoce la compra",
+    "descripcion": "No reconozco esta compra en MercadoLibre, yo no hice ninguna operación por teléfono ese día. Quiero que me devuelvan la plata.",
+    "canal_ingreso": "webhook",
+    "nivel_fidelidad": "Standard",
+    "documentacion": [
+      "comprobante",
+      "evidencia_cliente"
+    ]
+  },
+  "transaccion": {
+    "id": "TXN-00005",
+    "cliente": "CLI-•••07",
+    "comercio": "MercadoLibre",
+    "monto_usd": 1826.75,
+    "fecha": "2024-07-02",
+    "metodo_pago": "Cripto",
+    "pais": "PER",
+    "canal": "IVR",
+    "dispositivo": "Chrome/Win",
+    "score_antifraude": 5,
+    "estado": "Contracargo iniciado",
+    "notas": "Alto riesgo detectado",
+    "comercio_internacional": 0
+  },
+  "triage": {
+    "categoria": "fraude",
+    "prioridad": "P1",
+    "ruta": "equipo_fraude",
+    "justificacion": "No reconoce la compra → fraude; P1 por score 5 < 30."
+  },
+  "recomendacion": {
+    "resumen": "No reconoce la compra sobre TXN-00005 (MercadoLibre, USD 1,826.75). Recomendación: Rechazar CB (no elegible). Restricción dura por POL-EXC-003.",
+    "categoria_motivo": "fraude",
+    "resolucion_sugerida": "Rechazar CB (no elegible)",
+    "confianza": 0.92,
+    "razonamiento": [
+      {
+        "paso": "Hechos de la transacción",
+        "conclusion": "MercadoLibre · USD 1,826.75 · Cripto · canal IVR (Chrome/Win) · score 5 · estado 'Contracargo iniciado'. Reclamo a 18 días de la operación.",
+        "evidencia": [
+          "TXN-00005"
+        ]
+      },
+      {
+        "paso": "Timeline de procesamiento",
+        "conclusion": "Sin eventos de log para esta transacción (gap de trazabilidad).",
+        "evidencia": [
+          "TXN-00005"
+        ]
+      },
+      {
+        "paso": "Políticas y reglas",
+        "conclusion": "La transacción se pagó con cripto: no admite contracargo bajo ninguna circunstancia.; Score antifraude 5 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.; Operación IVR por USD 1,826.75; el límite por operación es USD 500. No debió autorizarse.",
+        "evidencia": [
+          "POL-CB-002",
+          "POL-EXC-003",
+          "POL-FRD-001",
+          "POL-FRD-003"
+        ]
+      },
+      {
+        "paso": "Precedentes",
+        "conclusion": "CB-0047 → Caso cerrado sin resolución, CB-0007 → En escalación, CB-0008 → En escalación. Resoluciones divergentes para casos parecidos: se usan como contexto, no como regla.",
+        "evidencia": [
+          "CB-0047",
+          "CB-0007",
+          "CB-0008"
+        ]
+      },
+      {
+        "paso": "Historial cliente / comercio",
+        "conclusion": "Cliente con 1 CBs (0 en 6 meses). MercadoLibre: tasa CB 83% vs cartera 70%, win-rate del comercio 0%.",
+        "evidencia": [
+          "TXN-00005"
+        ]
+      },
+      {
+        "paso": "Conclusión",
+        "conclusion": "Restricción dura por POL-EXC-003.",
+        "evidencia": [
+          "POL-CB-002",
+          "POL-EXC-003",
+          "POL-FRD-001"
+        ]
+      }
+    ],
+    "politicas_aplicadas": [
+      {
+        "id": "POL-EXC-003",
+        "como_aplica": "La transacción se pagó con cripto: no admite contracargo bajo ninguna circunstancia."
+      },
+      {
+        "id": "POL-CB-002",
+        "como_aplica": "Faltan elementos obligatorios: comunicacion_comercio. El caso no puede avanzar sin ellos."
+      },
+      {
+        "id": "POL-FRD-001",
+        "como_aplica": "Score antifraude 5 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio."
+      },
+      {
+        "id": "POL-FRD-003",
+        "como_aplica": "Operación IVR por USD 1,826.75; el límite por operación es USD 500. No debió autorizarse."
+      }
+    ],
+    "casos_similares_usados": [
+      {
+        "id_caso": "CB-0047",
+        "relevancia": "score 0.825 · coincide en motivo, comercio, canal · Caso cerrado sin resolución"
+      },
+      {
+        "id_caso": "CB-0007",
+        "relevancia": "score 0.817 · coincide en motivo, comercio, monto±30% · En escalación"
+      },
+      {
+        "id_caso": "CB-0008",
+        "relevancia": "score 0.776 · coincide en motivo, metodo_pago, score_band · En escalación"
+      }
+    ],
+    "errores_operativos": [
+      {
+        "tipo": "score_bajo_no_bloqueado",
+        "descripcion": "Score antifraude 5 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.",
+        "evidencia": [
+          "TXN-00005"
+        ],
+        "responsable_sugerido": "Riesgo / Prevención de fraude"
+      },
+      {
+        "tipo": "limite_ivr_excedido",
+        "descripcion": "Operación IVR por USD 1,826.75; el límite por operación es USD 500. No debió autorizarse.",
+        "evidencia": [
+          "TXN-00005"
+        ],
+        "responsable_sugerido": "Riesgo / Prevención de fraude"
+      }
+    ],
+    "oportunidades_mejora": [
+      {
+        "titulo": "Cerrar el bypass del score antifraude",
+        "descripcion": "Transacciones con score < 30 terminan procesadas. Bloqueo o cola de revisión obligatoria antes de liquidar.",
+        "impacto": "alto"
+      },
+      {
+        "titulo": "Aplicar el límite IVR en el autorizador",
+        "descripcion": "Hoy se autorizan operaciones IVR > USD 500 que la política prohíbe. Regla dura en el gateway antes de la autorización.",
+        "impacto": "alto"
+      },
+      {
+        "titulo": "Checklist de documentación en el formulario de ingreso",
+        "descripcion": "Pedir los 3 elementos de POL-CB-002 en el alta evita idas y vueltas.",
+        "impacto": "medio"
+      }
+    ],
+    "proximos_pasos": [
+      "Rechazar citando la política",
+      "Notificar al cliente con el motivo",
+      "Abrir ticket de mejora con los errores operativos detectados",
+      "SLA: primera respuesta en 48h hábiles, resolución en 10 días hábiles"
+    ],
+    "requiere_humano": false,
+    "motivo_derivacion": "",
+    "respuesta_cliente": "Hola, revisamos tu reclamo y lamentablemente esta operación no puede ser reclamada por este medio. Te explicamos el motivo y las alternativas disponibles. Operación de MercadoLibre por USD 1,826.75."
+  },
+  "hallazgos_reglas": [
+    {
+      "regla": "cripto_no_elegible",
+      "tipo": "elegibilidad",
+      "severidad": "alta",
+      "detalle": "La transacción se pagó con cripto: no admite contracargo bajo ninguna circunstancia.",
+      "efecto": "no_elegible",
+      "politica": "POL-EXC-003",
+      "evidencia": [
+        "TXN-00005"
+      ]
+    },
+    {
+      "regla": "documentacion_incompleta",
+      "tipo": "elegibilidad",
+      "severidad": "media",
+      "detalle": "Faltan elementos obligatorios: comunicacion_comercio. El caso no puede avanzar sin ellos.",
+      "efecto": "pendiente_documentacion",
+      "politica": "POL-CB-002",
+      "evidencia": [
+        "CB-1001"
+      ]
+    },
+    {
+      "regla": "score_bajo_no_bloqueado",
+      "tipo": "error_operativo",
+      "severidad": "alta",
+      "detalle": "Score antifraude 5 (< 30) y la transacción igual se procesó (estado 'Contracargo iniciado'). El control de POL-FRD-001 no actuó: si es fraude, la pérdida es atribuible a nuestro control, no al comercio.",
+      "efecto": "informativo",
+      "politica": "POL-FRD-001",
+      "evidencia": [
+        "TXN-00005"
+      ]
+    },
+    {
+      "regla": "limite_ivr_excedido",
+      "tipo": "error_operativo",
+      "severidad": "alta",
+      "detalle": "Operación IVR por USD 1,826.75; el límite por operación es USD 500. No debió autorizarse.",
+      "efecto": "informativo",
+      "politica": "POL-FRD-003",
+      "evidencia": [
+        "TXN-00005"
+      ]
+    }
+  ],
+  "sla": {
+    "dias_habiles_resolucion": 10,
+    "primera_respuesta_horas": 48,
+    "escalar_si_supera_dias": 15,
+    "plazo_respuesta_comercio": 10,
+    "politicas": [
+      "POL-SLA-001",
+      "POL-SLA-002",
+      "POL-SLA-003"
+    ]
+  },
+  "verificacion": {
+    "citas_no_verificables": [],
+    "guardrails_aplicados": [],
+    "restricciones_duras": {
+      "forzar": "Rechazar CB (no elegible)",
+      "por": [
+        "POL-EXC-003"
+      ]
+    },
+    "alertas_entrada": []
+  },
+  "juez": {
+    "groundedness": 5,
+    "cumplimiento_politicas": 5,
+    "completitud": 5,
+    "calidad_razonamiento": 4,
+    "accionabilidad": 5,
+    "problemas": [],
+    "veredicto": "aprobar",
+    "score": 4.8
+  },
+  "observabilidad": {
+    "trace_id": "4364976c43964634",
+    "latencia_ms": 14,
+    "spans": 9,
+    "llamadas_llm": 0,
+    "tool_calls": 7,
+    "errores": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "costo_usd": 0
+  },
+  "tool_calls": [
+    {
+      "tool": "get_transaction",
+      "args": {
+        "id_transaccion": "TXN-00005"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_event_logs",
+      "args": {
+        "id_transaccion": "TXN-00005"
+      },
+      "ok": true
+    },
+    {
+      "tool": "run_policy_checks",
+      "args": {
+        "id_caso": "CB-1001"
+      },
+      "ok": true
+    },
+    {
+      "tool": "search_policies",
+      "args": {
+        "query": "No reconoce la compra No reconozco esta compra en MercadoLibre, yo no hice ninguna operación por teléfono ese día. Quiero que me devuelvan la plata.",
+        "categoria": "TODAS"
+      },
+      "ok": true
+    },
+    {
+      "tool": "find_similar_cases",
+      "args": {
+        "id_transaccion": "TXN-00005",
+        "motivo": "No reconoce la compra",
+        "descripcion": "No reconozco esta compra en MercadoLibre, yo no hice ninguna operación por teléfono ese día. Quiero que me devuelvan la plata."
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_customer_history",
+      "args": {
+        "id_transaccion": "TXN-00005",
+        "fecha_referencia": "2024-07-20"
+      },
+      "ok": true
+    },
+    {
+      "tool": "get_merchant_profile",
+      "args": {
+        "comercio": "MercadoLibre"
+      },
+      "ok": true
+    }
+  ],
+  "meta": {
+    "modo": "offline-heuristico",
+    "degradado": null,
+    "cache_hit": false,
+    "prompt_version": "v2",
+    "modelos": "determinístico"
+  }
+}

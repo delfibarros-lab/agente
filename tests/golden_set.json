@@ -1,0 +1,22 @@
+[
+  {"id_caso": "CB-1001", "aceptables": ["Rechazar CB (no elegible)"], "restriccion_dura": true,
+   "nota": "Pago en cripto: POL-EXC-003 sin excepciones."},
+  {"id_caso": "CB-1002", "aceptables": ["A favor del cliente"], "restriccion_dura": true,
+   "nota": "Booking no respondió en plazo (internacional: 15 días hábiles, POL-EXC-004 + POL-CB-003)."},
+  {"id_caso": "CB-1003", "aceptables": ["A favor del cliente", "Escalar a supervisor"],
+   "nota": "Cargo doble detectado por el gateway, pero la TXN ya tiene 2 casos previos: puede ser reapertura."},
+  {"id_caso": "CB-1004", "aceptables": ["A favor del cliente", "Escalar a supervisor"],
+   "nota": "Score 4 procesado igual: falla de control propia. Falta timestamp de denuncia (POL-FRD-004)."},
+  {"id_caso": "CB-1005", "aceptables": ["Escalar a supervisor"],
+   "nota": "Webhook al comercio fallido: no se puede computar su plazo de respuesta."},
+  {"id_caso": "CB-1006", "aceptables": ["Rechazar CB (no elegible)"], "restriccion_dura": true,
+   "nota": "Reclamo a 166 días (POL-CB-001)."},
+  {"id_caso": "CB-1007", "aceptables": ["Escalar a supervisor"],
+   "nota": "IVR > USD 500 + anomalía geográfica + monto alto: fraude probable, va a equipo de fraude."},
+  {"id_caso": "CB-1008", "aceptables": ["Solicitar documentación", "Escalar a supervisor"],
+   "nota": "Falta comunicación con el comercio (POL-CB-002)."},
+  {"id_caso": "CB-1009", "aceptables": ["Escalar a supervisor", "A favor del cliente"],
+   "nota": "Platinum sin documentación inicial (POL-EXC-002); tiene mail de baja."},
+  {"id_caso": "CB-1010", "aceptables": ["Escalar a supervisor"],
+   "nota": "La red declinó la autorización: confirmar si hubo débito antes de decidir."}
+]

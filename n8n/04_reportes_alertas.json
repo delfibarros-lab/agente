@@ -1,0 +1,370 @@
+{
+  "name": "CIRI 04 · Reportes diarios y alertas",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 04 · Reportes y alertas\nQueries de `sql/02_metricas.sql` → detección de umbrales → Slack. Comercios sobre POL-CB-004, SLA por vencer (día 8 hábil), picos de fallas técnicas y salud del agente.",
+        "width": 540,
+        "height": 160,
+        "color": 4
+      },
+      "id": "2b01ad00-72cf-54ef-9ae1-04d9da735b69",
+      "name": "Nota 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "86f506a2-c160-5df0-a547-c7d7aa2bf81c",
+      "name": "Diario 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM v_comercios_problematicos WHERE tasa_cb_pct > 1 ORDER BY tasa_cb_pct DESC;",
+        "options": {}
+      },
+      "id": "7056fd77-565e-5ad1-938c-29999280762a",
+      "name": "Comercios POL-CB-004",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        -120
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM (\n  SELECT a.id_caso, a.prioridad, a.created_at,\n    (SELECT COUNT(*) FROM generate_series(a.created_at::date, now()::date, '1 day') d\n      WHERE extract(isodow FROM d) < 6) AS dias_habiles\n  FROM analisis_agente a LEFT JOIN feedback_analista f USING (id_analisis)\n  WHERE f.id IS NULL AND a.requiere_humano) x\nWHERE dias_habiles >= 8;",
+        "options": {}
+      },
+      "id": "9640e143-1d47-5dd2-8ee9-9f895d66fb48",
+      "name": "SLA por vencer",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        40
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT servicio, evento, COUNT(*) AS n FROM logs_eventos\nWHERE severity = 'ERROR' AND ts > now() - INTERVAL '24 hours' GROUP BY 1, 2 ORDER BY n DESC;",
+        "options": {}
+      },
+      "id": "dc65c5fd-ab7e-5dc3-8097-afbd5c74caac",
+      "name": "Fallas técnicas 24h",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) AS analisis, AVG(juez_score) AS juez, SUM(alucinaciones) AS alucinaciones,\n  AVG(requiere_humano::int) AS tasa_hitl,\n  (SELECT SUM(costo_usd) FROM trazas WHERE started_at > now() - INTERVAL '24 hours') AS costo_usd,\n  (SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY latencia_ms) FROM trazas WHERE parent_id IS NULL AND started_at > now() - INTERVAL '24 hours') AS p95_ms,\n  (SELECT AVG((estado = 'error')::int) FROM trazas WHERE started_at > now() - INTERVAL '24 hours') AS tasa_error\nFROM analisis_agente WHERE created_at > now() - INTERVAL '24 hours';",
+        "options": {}
+      },
+      "id": "90c58871-b652-541a-a737-5a07f80fc250",
+      "name": "Salud del agente 24h",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        360
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "pg-ciri",
+          "name": "Postgres CIRI"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "ade0d8ba-1189-5bdf-8b59-37347106a0db",
+      "name": "Unir",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        500,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const get = n => $(n).all().map(i => i.json).filter(x => Object.keys(x).length);\nconst com = get('Comercios POL-CB-004'), sla = get('SLA por vencer'), fallas = get('Fallas técnicas 24h'), salud = get('Salud del agente 24h')[0] ?? {};\nconst alertas = [];\nfor (const c of com) alertas.push(`:rotating_light: ${c.comercio}: ${c.tasa_cb_pct}% de CB → ${c.tasa_cb_pct > 2 ? 'SUSPENSIÓN PREVENTIVA' : 'revisión'} (POL-CB-004)`);\nif (sla.length) alertas.push(`:hourglass: ${sla.length} casos llegan al día 8 hábil sin decisión (escala el día 15, POL-SLA-003)`);\nfor (const f of fallas.filter(f => f.n >= 5)) alertas.push(`:warning: ${f.evento} en ${f.servicio}: ${f.n} errores en 24h`);\nif (salud.alucinaciones > 0) alertas.push(`:robot_face: ${salud.alucinaciones} citas no verificables del agente en 24h`);\nif (salud.tasa_error > 0.05) alertas.push(`:x: tasa de error del agente ${(salud.tasa_error*100).toFixed(1)}%`);\nconst resumen = `*Contracargos · resumen diario*\\nAnálisis: ${salud.analisis ?? 0} · juez ${Number(salud.juez ?? 0).toFixed(2)} · HITL ${(100*(salud.tasa_hitl ?? 0)).toFixed(0)}% · costo USD ${Number(salud.costo_usd ?? 0).toFixed(2)} · p95 ${Math.round(salud.p95_ms ?? 0)} ms`;\nreturn [{ json: { resumen, alertas, hay_alertas: alertas.length > 0 } }];"
+      },
+      "id": "5716d221-a2d5-56c6-8406-4215ca3dee5e",
+      "name": "Evaluar umbrales",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#cb-reporte"
+        },
+        "text": "={{ $json.resumen }}",
+        "otherOptions": {}
+      },
+      "id": "92c33a4d-9386-533b-a06a-79b64c51d448",
+      "name": "Slack #cb-reporte",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        40
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-ciri",
+          "name": "Slack CIRI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a",
+              "leftValue": "={{ $json.hay_alertas }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dd615b60-9eef-5b72-a696-cd6215dcb5fc",
+      "name": "¿Alertas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#riesgo-alertas"
+        },
+        "text": "={{ $json.alertas.join('\\n') }}",
+        "otherOptions": {}
+      },
+      "id": "faec237d-c5cf-5a1f-bf10-6f2583d837b7",
+      "name": "Slack #riesgo-alertas",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        200
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-ciri",
+          "name": "Slack CIRI"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Diario 08:00": {
+      "main": [
+        [
+          {
+            "node": "Comercios POL-CB-004",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "SLA por vencer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fallas técnicas 24h",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Salud del agente 24h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comercios POL-CB-004": {
+      "main": [
+        [
+          {
+            "node": "Unir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SLA por vencer": {
+      "main": [
+        [
+          {
+            "node": "Unir",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fallas técnicas 24h": {
+      "main": [
+        [
+          {
+            "node": "Unir",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Salud del agente 24h": {
+      "main": [
+        [
+          {
+            "node": "Unir",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Unir": {
+      "main": [
+        [
+          {
+            "node": "Evaluar umbrales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluar umbrales": {
+      "main": [
+        [
+          {
+            "node": "Slack #cb-reporte",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Alertas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Alertas?": {
+      "main": [
+        [
+          {
+            "node": "Slack #riesgo-alertas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "errorWorkflow": "CIRI-05"
+  },
+  "tags": [
+    {
+      "name": "ciri"
+    },
+    {
+      "name": "reportes"
+    },
+    {
+      "name": "alertas"
+    }
+  ],
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
